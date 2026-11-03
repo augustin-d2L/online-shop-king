@@ -1,0 +1,28 @@
+/* Couleurs et polices du site : changer ici, tout le reste suit. */
+:root {
+  --bg: #141311;
+  --surface: #1d1b18;
+  --ink: #f4f1ea;
+  --text: #a5a099;
+  --accent: #e3daca;
+  --line: rgba(244, 241, 234, .13);
+  --sans: "Encode Sans", system-ui, sans-serif;
+  --serif: "PT Serif", Georgia, serif;
+}
+
+body { min-height: 100vh; display: flex; flex-direction: column; background: var(--bg); color: var(--text); font: 17px/1.7 var(--serif); }
+main { flex: 1; }
+h1, h2, h3 { color: var(--ink); font-family: var(--sans); font-weight: 500; }
+a { color: var(--accent); text-decoration: none; }
+a:hover { color: var(--ink); }
+.section { padding: 64px 0; }
+
+/* En-tête */
+.site-header { padding: 24px 0; border-bottom: 1px solid var(--line); }
+.site-header .container { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
+.site-brand { color: var(--ink); font: 400 28px/1 var(--sans); }
+.site-nav { display: flex; gap: 24px; }
+.site-nav a { font: 500 12px var(--sans); letter-spacing: .12em; text-transform: uppercase; }
+
+/* Pied de page */
+.site-footer { padding: 32px 0; border-top: 1px solid var(--line); font-size: 14px; }
