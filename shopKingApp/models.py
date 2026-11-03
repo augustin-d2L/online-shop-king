@@ -1,3 +1,257 @@
 from django.db import models
+from django.db.models import F, Q
 
-# Create your models here.
+
+class Product(models.Model):
+    name = models.CharField(max_length=100)
+    description = models.TextField()
+    created_at = models.DateTimeField(auto_now_add=True)
+    display_image = models.ForeignKey('ProductImage', on_delete=models.SET_NULL, null=True, blank=True, related_name='displayed_product')
+
+    def __str__(self):
+        return self.name
+
+    class Meta:
+        verbose_name = 'Produit'
+        verbose_name_plural = 'Produits'
+        ordering = ['name']
+
+
+class ProductImage(models.Model):
+    image = models.ImageField(upload_to='product_images/')
+    order = models.PositiveIntegerField(default=0)
+
+    def __str__(self):
+        return f"Image {self.pk} ({self.image.name})"
+
+    class Meta:
+        verbose_name = 'Image de produit'
+        verbose_name_plural = 'Images de produits'
+        ordering = ['order']
+
+
+class ProductVariant(models.Model):
+    price = models.DecimalField(max_digits=10, decimal_places=2)
+    sku = models.CharField(max_length=100, unique=True)
+    stock_quantity = models.PositiveIntegerField()
+    product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name='variants')
+    images = models.ManyToManyField(ProductImage, related_name='variants', blank=True)
+    attributes = models.ManyToManyField('AttributeValue', related_name='variant_attributes', blank=True)
+
+    def __str__(self):
+        return f"{self.product.name} - {self.sku}"
+
+    class Meta:
+        verbose_name = 'Variante de produit'
+        verbose_name_plural = 'Variantes de produits'
+        ordering = ['product', 'sku']
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(price__gte=0),
+                name='variant_price_positive',
+                violation_error_message="Le prix ne peut pas être négatif.",
+            ),
+        ]
+
+
+class Attribute(models.Model):
+    name = models.CharField(max_length=100, unique=True)
+
+    def __str__(self):
+        return self.name
+
+    class Meta:
+        verbose_name = 'Attribut'
+        verbose_name_plural = 'Attributs'
+        ordering = ['name']
+
+
+class AttributeValue(models.Model):
+    value = models.CharField(max_length=100)
+    attribute = models.ForeignKey(Attribute, on_delete=models.CASCADE, related_name='values')
+
+    def __str__(self):
+        return f"{self.attribute.name} : {self.value}"
+
+    class Meta:
+        verbose_name = "Valeur d'attribut"
+        verbose_name_plural = "Valeurs d'attributs"
+        ordering = ['attribute', 'value']
+        constraints = [
+            models.UniqueConstraint(
+                fields=['attribute', 'value'],
+                name='attributevalue_unique_per_attribute',
+                violation_error_message="Cette valeur existe déjà pour cet attribut.",
+            ),
+        ]
+
+
+class Category(models.Model):
+    name = models.CharField(max_length=100)
+    image = models.ImageField(upload_to='category_images/', null=True, blank=True)
+    products = models.ManyToManyField(Product, related_name='categories', blank=True)
+
+    def __str__(self):
+        return self.name
+
+    class Meta:
+        verbose_name = 'Catégorie'
+        verbose_name_plural = 'Catégories'
+        ordering = ['name']
+
+
+class Discount(models.Model):
+    class Type(models.IntegerChoices):
+        AMOUNT = 0, 'montant fixe'
+        PERCENTAGE = 1, 'pourcentage'
+
+    name = models.CharField(max_length=100)
+    start_date = models.DateTimeField()
+    end_date = models.DateTimeField()
+    amount = models.DecimalField(max_digits=10, decimal_places=2)
+    type_discount = models.PositiveSmallIntegerField(choices=Type.choices, default=Type.AMOUNT)
+    discounted_products = models.ManyToManyField(ProductVariant, related_name='discounts', blank=True)
+    discounted_categories = models.ManyToManyField(Category, related_name='discounts', blank=True)
+
+    def __str__(self):
+        return self.name
+
+    class Meta:
+        verbose_name = 'Remise'
+        verbose_name_plural = 'Remises'
+        ordering = ['name']
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(end_date__gt=F('start_date')),
+                name='discount_end_after_start',
+                violation_error_message="La date de fin doit être après la date de début.",
+            ),
+            models.CheckConstraint(
+                condition=Q(amount__gt=0),
+                name='discount_amount_positive',
+                violation_error_message="Le montant de la remise doit être positif.",
+            ),
+            models.CheckConstraint(
+                condition=~Q(type_discount=1) | Q(amount__lte=100),
+                name='discount_percentage_max_100',
+                violation_error_message="Un pourcentage ne peut pas dépasser 100.",
+            ),
+        ]
+
+
+class OrderLine(models.Model):
+    order = models.ForeignKey('Order', on_delete=models.CASCADE, related_name='order_lines')
+    product_variant = models.ForeignKey(ProductVariant, on_delete=models.PROTECT, related_name='order_lines')
+    quantity = models.PositiveIntegerField()
+    price = models.DecimalField(max_digits=10, decimal_places=2)
+    price_with_discount = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
+    tax_tps = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
+    tax_tvq = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
+
+    def __str__(self):
+        return f"OrderLine {self.id} - Order {self.order_id} - Product Variant {self.product_variant.sku}"
+
+    class Meta:
+        verbose_name = 'Ligne de commande'
+        verbose_name_plural = 'Lignes de commande'
+        ordering = ['order', 'product_variant']
+        constraints = [
+            models.UniqueConstraint(
+                fields=['order', 'product_variant'],
+                name='orderline_unique_variant_per_order',
+                violation_error_message="Cette variante est déjà dans la commande.",
+            ),
+            models.CheckConstraint(
+                condition=Q(quantity__gte=1),
+                name='orderline_quantity_min_1',
+                violation_error_message="La quantité doit être d'au moins 1.",
+            ),
+            models.CheckConstraint(
+                condition=Q(price__gte=0),
+                name='orderline_price_positive',
+                violation_error_message="Le prix ne peut pas être négatif.",
+            ),
+            models.CheckConstraint(
+                condition=Q(price_with_discount__isnull=True)
+                | (Q(price_with_discount__gte=0) & Q(price_with_discount__lte=F('price'))),
+                name='orderline_discount_le_price',
+                violation_error_message="Le prix remisé doit être entre 0 et le prix normal.",
+            ),
+            models.CheckConstraint(
+                condition=(Q(tax_tps__isnull=True) | Q(tax_tps__gte=0))
+                & (Q(tax_tvq__isnull=True) | Q(tax_tvq__gte=0)),
+                name='orderline_taxes_positive',
+                violation_error_message="Les taxes ne peuvent pas être négatives.",
+            ),
+        ]
+
+
+class Order(models.Model):
+    class Status(models.IntegerChoices):
+        CART = 0, 'panier'
+        PAID = 1, 'payé'
+        SENT = 2, 'envoyé'
+        DELIVERED = 3, 'livré'
+        CANCELED = 4, 'annulé'
+
+    order_date = models.DateTimeField(null=True, blank=True)
+    total_amount = models.DecimalField(max_digits=10, decimal_places=2)
+    status = models.PositiveSmallIntegerField(choices=Status.choices, default=Status.CART)
+    client = models.ForeignKey('Client', on_delete=models.PROTECT, related_name='orders')
+
+    def __str__(self):
+        return f"Order {self.id} - {self.client.name} - {self.get_status_display()}"
+
+    class Meta:
+        verbose_name = 'Commande'
+        verbose_name_plural = 'Commandes'
+        ordering = [F('order_date').desc(nulls_last=True)]
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(status=0) | Q(order_date__isnull=False),
+                name='order_date_required_unless_cart',
+                violation_error_message="Une commande hors panier doit avoir une date.",
+            ),
+            models.CheckConstraint(
+                condition=Q(total_amount__gte=0),
+                name='order_total_positive',
+                violation_error_message="Le total ne peut pas être négatif.",
+            ),
+            models.UniqueConstraint(
+                fields=['client'],
+                condition=Q(status=0),
+                name='order_one_cart_per_client',
+                violation_error_message="Ce client a déjà un panier en cours.",
+            ),
+        ]
+
+
+class Client(models.Model):
+    name = models.CharField(max_length=100)
+    email = models.EmailField(unique=True)
+    country = models.CharField(max_length=100)
+    city = models.CharField(max_length=100)
+    street = models.CharField(max_length=200)
+    street_number = models.CharField(max_length=10)
+    postal_code = models.CharField(max_length=20)
+
+    def __str__(self):
+        return self.name
+
+    class Meta:
+        verbose_name = 'Client'
+        verbose_name_plural = 'Clients'
+        ordering = ['name']
+
+
+class Config(models.Model):
+    key = models.CharField(max_length=100, unique=True)
+    value = models.TextField()
+
+    def __str__(self):
+        return self.key
+
+    class Meta:
+        verbose_name = 'Configuration'
+        verbose_name_plural = 'Configurations'
+        ordering = ['key']
