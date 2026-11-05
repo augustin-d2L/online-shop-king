@@ -14,7 +14,8 @@ class CategoryAdmin(admin.ModelAdmin):
     exclude = ['name']
     list_filter = ["name"]
     search_fields = ["name_fr", "name_en"]
-
+    fields = ('name_fr', 'name_en', 'image_preview_large', 'image')
+    readonly_fields = ('image_preview_large',)
     def get_list_display(self, request):
         lang = get_language()[:2]
 
@@ -23,6 +24,13 @@ class CategoryAdmin(admin.ModelAdmin):
 
         return  ['name_en', 'image_preview',  'products_count','view_products_link',]
 
+    def has_delete_permission(self, request, obj=None):
+        # Masque le bouton « Supprimer » et bloque l'action en masse
+        # pour les catégories liées à des produits.
+        if obj is not None and obj.products.exists():
+            return False
+        return super().has_delete_permission(request, obj)
+
     @admin.display(description="Image")
     def image_preview(self, obj):
         if obj.image:
@@ -30,6 +38,16 @@ class CategoryAdmin(admin.ModelAdmin):
                 '<img src="{}" style="max-width:200px" />', obj.image.url
             )
         return ""
+
+    @admin.display(description=_("Image actuelle"))
+    def image_preview_large(self, obj):
+        if obj and obj.pk and obj.image:
+            return format_html(
+                '<img src="{}" style="max-width:250px;max-height:250px;'
+                'border-radius:8px;" />',
+                obj.image.url,
+        )
+        return "-"
 
     @admin.display(description=_("Nombre de produits"))
     def products_count(self, obj):
@@ -41,9 +59,4 @@ class CategoryAdmin(admin.ModelAdmin):
             reverse('admin:shopKingApp_product_changelist')
             + f'?categories__id__exact={obj.pk}'
         )
-
-        return format_html(
-            '<a href="{}">{}</a>',
-            url,
-            _("Voir les produits")
-        )
+        return format_html('<a href="{}">{}</a>', url, _("Voir les produits"))
