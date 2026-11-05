@@ -11,7 +11,7 @@ def post_pre_save(sender, instance, **kwargs):
       old_image = sender.objects.get(pk=instance.pk).image
       if old_image != instance.image:
         old_image.delete(False) # Passez False pour ne pas enregistrer le modèle.
-    except Post.DoesNotExist:
+    except Category.DoesNotExist:
       pass
 
 # Empêche la suppression si des produits sont liés
