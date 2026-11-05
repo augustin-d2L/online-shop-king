@@ -1,5 +1,8 @@
 from django.shortcuts import render
+from django.views.generic import ListView
 from django.views.generic.base import View
+
+from shopKingApp.models import Category
 
 
 class IndexView(View):
@@ -8,3 +11,8 @@ class IndexView(View):
     def get(self, request):
         return render(request, self.template_name)
 
+
+class ShopView(ListView):
+    model = Category
+    template_name = "shopKingApp/boutique.html"
+    context_object_name = "categories"
