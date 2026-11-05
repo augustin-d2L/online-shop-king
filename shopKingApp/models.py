@@ -47,7 +47,7 @@ class ProductVariant(models.Model):
         ordering = ['product', 'sku']
         constraints = [
             models.CheckConstraint(
-                condition=Q(price__gte=0),
+                check=Q(price__gte=0),
                 name='variant_price_positive',
                 violation_error_message="Le prix ne peut pas être négatif.",
             ),
@@ -78,6 +78,7 @@ class AttributeValue(models.Model):
         verbose_name_plural = "Valeurs d'attributs"
         ordering = ['attribute', 'value']
         constraints = [
+            # Pas deux fois « Rouge » pour l'attribut « Couleur »
             models.UniqueConstraint(
                 fields=['attribute', 'value'],
                 name='attributevalue_unique_per_attribute',
@@ -122,17 +123,18 @@ class Discount(models.Model):
         ordering = ['name']
         constraints = [
             models.CheckConstraint(
-                condition=Q(end_date__gt=F('start_date')),
+                check=Q(end_date__gt=F('start_date')),
                 name='discount_end_after_start',
                 violation_error_message="La date de fin doit être après la date de début.",
             ),
             models.CheckConstraint(
-                condition=Q(amount__gt=0),
+                check=Q(amount__gt=0),
                 name='discount_amount_positive',
                 violation_error_message="Le montant de la remise doit être positif.",
             ),
+            # 1 = Type.PERCENTAGE (la classe Type n'est pas visible depuis Meta)
             models.CheckConstraint(
-                condition=~Q(type_discount=1) | Q(amount__lte=100),
+                check=~Q(type_discount=1) | Q(amount__lte=100),
                 name='discount_percentage_max_100',
                 violation_error_message="Un pourcentage ne peut pas dépasser 100.",
             ),
@@ -156,29 +158,30 @@ class OrderLine(models.Model):
         verbose_name_plural = 'Lignes de commande'
         ordering = ['order', 'product_variant']
         constraints = [
+            # Une variante n'apparaît qu'une fois par commande : on augmente la quantité
             models.UniqueConstraint(
                 fields=['order', 'product_variant'],
                 name='orderline_unique_variant_per_order',
                 violation_error_message="Cette variante est déjà dans la commande.",
             ),
             models.CheckConstraint(
-                condition=Q(quantity__gte=1),
+                check=Q(quantity__gte=1),
                 name='orderline_quantity_min_1',
                 violation_error_message="La quantité doit être d'au moins 1.",
             ),
             models.CheckConstraint(
-                condition=Q(price__gte=0),
+                check=Q(price__gte=0),
                 name='orderline_price_positive',
                 violation_error_message="Le prix ne peut pas être négatif.",
             ),
             models.CheckConstraint(
-                condition=Q(price_with_discount__isnull=True)
+                check=Q(price_with_discount__isnull=True)
                 | (Q(price_with_discount__gte=0) & Q(price_with_discount__lte=F('price'))),
                 name='orderline_discount_le_price',
                 violation_error_message="Le prix remisé doit être entre 0 et le prix normal.",
             ),
             models.CheckConstraint(
-                condition=(Q(tax_tps__isnull=True) | Q(tax_tps__gte=0))
+                check=(Q(tax_tps__isnull=True) | Q(tax_tps__gte=0))
                 & (Q(tax_tvq__isnull=True) | Q(tax_tvq__gte=0)),
                 name='orderline_taxes_positive',
                 violation_error_message="Les taxes ne peuvent pas être négatives.",
@@ -207,16 +210,18 @@ class Order(models.Model):
         verbose_name_plural = 'Commandes'
         ordering = [F('order_date').desc(nulls_last=True)]
         constraints = [
+            # Seul un panier (0) peut ne pas avoir de date
             models.CheckConstraint(
-                condition=Q(status=0) | Q(order_date__isnull=False),
+                check=Q(status=0) | Q(order_date__isnull=False),
                 name='order_date_required_unless_cart',
                 violation_error_message="Une commande hors panier doit avoir une date.",
             ),
             models.CheckConstraint(
-                condition=Q(total_amount__gte=0),
+                check=Q(total_amount__gte=0),
                 name='order_total_positive',
                 violation_error_message="Le total ne peut pas être négatif.",
             ),
+            # Un client n'a qu'un seul panier actif
             models.UniqueConstraint(
                 fields=['client'],
                 condition=Q(status=0),
