@@ -10,4 +10,5 @@ class CategoryAdminForm(forms.ModelForm):
 
   def __init__(self, *args, **kwargs):
     super().__init__(*args, **kwargs)
-    self.fields['name'].required = True
+    self.fields['name_fr'].required = True
+    self.fields['name_en'].required = True
