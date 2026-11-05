@@ -1,6 +1,7 @@
 asgiref==3.11.1
 Django==4.2.30
 django-environ==0.14.0
+django-modeltranslation==0.19.17
 django-simple-history==3.10.1
 mysqlclient==2.2.7
 pillow==11.3.0
