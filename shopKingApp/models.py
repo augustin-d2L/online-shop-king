@@ -132,7 +132,6 @@ class Discount(models.Model):
                 name='discount_amount_positive',
                 violation_error_message="Le montant de la remise doit être positif.",
             ),
-            # 1 = Type.PERCENTAGE (la classe Type n'est pas visible depuis Meta)
             models.CheckConstraint(
                 check=~Q(type_discount=1) | Q(amount__lte=100),
                 name='discount_percentage_max_100',
