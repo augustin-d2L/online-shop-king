@@ -12,7 +12,7 @@ class ProductVariantInline(admin.TabularInline):
 
 
 @admin.register(Product)
-class ProductAdmin(TranslationAdmin):
+class ProductAdmin(admin.ModelAdmin):
     list_display = ['name']
     search_fields = ['name']
     inlines = [ProductVariantInline]
