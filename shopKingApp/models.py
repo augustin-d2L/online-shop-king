@@ -1,5 +1,6 @@
 from django.db import models
 from django.db.models import F, Q
+from django.core.exceptions import ValidationError
 
 
 class Product(models.Model):
@@ -52,6 +53,14 @@ class ProductVariant(models.Model):
                 violation_error_message="Le prix ne peut pas être négatif.",
             ),
         ]
+
+    def is_last_variant(self):
+        return not self.product.variants.exclude(pk=self.pk).exists()
+
+    def delete(self, *args, **kwargs):
+        if self.is_last_variant():
+            raise ValidationError("Impossible de supprimer la dernière variante d'un produit.")
+        return super().delete(*args, **kwargs)
 
 
 class Attribute(models.Model):
