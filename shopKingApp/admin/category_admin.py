@@ -55,8 +55,12 @@ class CategoryAdmin(admin.ModelAdmin):
 
     @admin.display(description=_("Voir les produits"))
     def view_products_link(self, obj):
+        if not obj.products.exists():
+            return "aucun produit lié"
         url = (
             reverse('admin:shopKingApp_product_changelist')
             + f'?categories__id__exact={obj.pk}'
         )
         return format_html('<a href="{}">{}</a>', url, _("Voir les produits"))
+    
+   
