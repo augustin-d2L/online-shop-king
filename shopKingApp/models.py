@@ -8,6 +8,7 @@ class Product(models.Model):
     description = models.TextField()
     created_at = models.DateTimeField(auto_now_add=True)
     display_image = models.ForeignKey('ProductImage', on_delete=models.SET_NULL, null=True, blank=True, related_name='displayed_product')
+    attributes = models.ManyToManyField('Attribute', related_name='products', blank=True)
 
     def __str__(self):
         return self.name
@@ -29,38 +30,6 @@ class ProductImage(models.Model):
         verbose_name = 'Image de produit'
         verbose_name_plural = 'Images de produits'
         ordering = ['order']
-
-
-class ProductVariant(models.Model):
-    price = models.DecimalField(max_digits=10, decimal_places=2)
-    sku = models.CharField(max_length=100, unique=True)
-    stock_quantity = models.PositiveIntegerField()
-    product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name='variants')
-    images = models.ManyToManyField(ProductImage, related_name='variants', blank=True)
-    attributes = models.ManyToManyField('AttributeValue', related_name='variant_attributes', blank=True)
-
-    def __str__(self):
-        return f"{self.product.name} - {self.sku}"
-
-    class Meta:
-        verbose_name = 'Variante de produit'
-        verbose_name_plural = 'Variantes de produits'
-        ordering = ['product', 'sku']
-        constraints = [
-            models.CheckConstraint(
-                check=Q(price__gte=0),
-                name='variant_price_positive',
-                violation_error_message="Le prix ne peut pas être négatif.",
-            ),
-        ]
-
-    def is_last_variant(self):
-        return not self.product.variants.exclude(pk=self.pk).exists()
-
-    def delete(self, *args, **kwargs):
-        if self.is_last_variant():
-            raise ValidationError("Impossible de supprimer la dernière variante d'un produit.")
-        return super().delete(*args, **kwargs)
 
 
 class Attribute(models.Model):
@@ -94,6 +63,50 @@ class AttributeValue(models.Model):
                 violation_error_message="Cette valeur existe déjà pour cet attribut.",
             ),
         ]
+
+
+class ProductVariant(models.Model):
+    price = models.DecimalField(max_digits=10, decimal_places=2)
+    sku = models.CharField(max_length=100, unique=True)
+    stock_quantity = models.PositiveIntegerField()
+    product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name='variants')
+    images = models.ManyToManyField(ProductImage, related_name='variants', blank=True)
+    attribute_values = models.ManyToManyField(AttributeValue, related_name='variants', blank=True)
+
+    def __str__(self):
+        return f"{self.product.name} - {self.sku}"
+
+    class Meta:
+        verbose_name = 'Variante de produit'
+        verbose_name_plural = 'Variantes de produits'
+        ordering = ['product', 'sku']
+        constraints = [
+            models.CheckConstraint(
+                check=Q(price__gte=0),
+                name='variant_price_positive',
+                violation_error_message="Le prix ne peut pas être négatif.",
+            ),
+        ]
+
+    def is_last_variant(self):
+        return not self.product.variants.exclude(pk=self.pk).exists()
+
+    def delete(self, *args, **kwargs):
+        if self.is_last_variant():
+            raise ValidationError("Impossible de supprimer la dernière variante d'un produit.")
+        return super().delete(*args, **kwargs)
+
+    def get_attribute_values(self):
+        return (self.attribute_values
+                .filter(attribute__in=self.product.attributes.all())
+                .select_related('attribute'))
+
+    def get_attribute_map(self):
+        values = {v.attribute_id: v for v in self.get_attribute_values()}
+        return {attr: values.get(attr.pk) for attr in self.product.attributes.all()}
+
+    def get_value_for(self, attribute):
+        return self.attribute_values.filter(attribute=attribute).first()
 
 
 class Category(models.Model):
@@ -213,6 +226,12 @@ class Order(models.Model):
     def __str__(self):
         return f"Order {self.id} - {self.client.name} - {self.get_status_display()}"
 
+    # = client si panier, NULL sinon. Rempli automatiquement par save().
+    cart_client = models.OneToOneField(
+        'Client', null=True, blank=True, editable=False,
+        on_delete=models.PROTECT, related_name='+',
+    )
+
     class Meta:
         verbose_name = 'Commande'
         verbose_name_plural = 'Commandes'
@@ -229,14 +248,21 @@ class Order(models.Model):
                 name='order_total_positive',
                 violation_error_message="Le total ne peut pas être négatif.",
             ),
-            # Un client n'a qu'un seul panier actif
-            models.UniqueConstraint(
-                fields=['client'],
-                condition=Q(status=0),
-                name='order_one_cart_per_client',
-                violation_error_message="Ce client a déjà un panier en cours.",
-            ),
         ]
+
+    def clean(self):
+        super().clean()
+        if self.status == self.Status.CART and self.client_id:
+            if Order.objects.filter(client_id=self.client_id, status=self.Status.CART) \
+                            .exclude(pk=self.pk).exists():
+                raise ValidationError("Ce client a déjà un panier en cours.")
+
+    def save(self, *args, **kwargs):
+        self.cart_client_id = self.client_id if self.status == self.Status.CART else None
+        update_fields = kwargs.get('update_fields')
+        if update_fields is not None and {'status', 'client'} & set(update_fields):
+            kwargs['update_fields'] = set(update_fields) | {'cart_client'}
+        super().save(*args, **kwargs)
 
 
 class Client(models.Model):
