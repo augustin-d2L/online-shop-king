@@ -1,6 +1,17 @@
 from django.contrib import admin
-from modeltranslation.admin import TranslationAdmin
-from ..models import Product, ProductVariant, Category
+from django.utils.html import format_html
+from django.utils.translation import gettext_lazy as _
+from ..models import Product, ProductVariant, Category, ProductImage
+from ..admin_forms import ProductAdminForm
+
+
+def thumbnail(product_image, size=80):
+    if product_image and product_image.image:
+        return format_html(
+            '<img src="{}" style="max-width:{}px;max-height:{}px;border-radius:6px;" />',
+            product_image.image.url, size, size,
+        )
+    return "-"
 
 
 class ProductVariantInline(admin.TabularInline):
@@ -20,6 +31,43 @@ class CategoryInline(admin.TabularInline):
 
 @admin.register(Product)
 class ProductAdmin(admin.ModelAdmin):
-    list_display = ['name']
+    form = ProductAdminForm
+    list_display = ['image_thumbnail', 'name']
+    list_display_links = ['image_thumbnail', 'name']
     search_fields = ['name']
+    readonly_fields = ['image_preview']
     inlines = [ProductVariantInline, CategoryInline]
+
+    @admin.display(description=_("Image"))
+    def image_thumbnail(self, obj):
+        return thumbnail(obj.display_image, 60)
+
+    @admin.display(description=_("Image actuelle"))
+    def image_preview(self, obj):
+        return thumbnail(obj.display_image, 250)
+
+    def save_model(self, request, obj, form, change):
+        upload = form.cleaned_data.get('image')
+        old_id = obj.display_image_id if upload else None
+        if upload:
+            obj.display_image = ProductImage.objects.create(image=upload)
+        super().save_model(request, obj, form, change)
+        if old_id:
+            # L'ancienne image n'est supprimée que si plus rien ne l'utilise (le signal efface le fichier)
+            ProductImage.objects.filter(
+                pk=old_id, variants__isnull=True, displayed_product__isnull=True
+            ).delete()
+
+
+@admin.register(ProductImage)
+class ProductImageAdmin(admin.ModelAdmin):
+    list_display = ['image_thumbnail', '__str__', 'order']
+    readonly_fields = ['image_preview']
+
+    @admin.display(description=_("Image"))
+    def image_thumbnail(self, obj):
+        return thumbnail(obj, 60)
+
+    @admin.display(description=_("Image actuelle"))
+    def image_preview(self, obj):
+        return thumbnail(obj, 250)
