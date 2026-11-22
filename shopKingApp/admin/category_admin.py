@@ -1,8 +1,7 @@
 from django.contrib import admin
 from django.urls import reverse
-from django.utils.html import format_html, format_html_join
+from django.utils.html import format_html
 from django.utils.translation import get_language, gettext_lazy as _
-from django.db.models import Count
 
 from ..models import Category
 from ..admin_forms import CategoryAdminForm
@@ -20,16 +19,9 @@ class CategoryAdmin(admin.ModelAdmin):
         lang = get_language()[:2]
 
         if lang == 'en':
-            return [ 'name_fr','image_preview', 'products_count','view_products_link',]
+            return ['name_fr', 'image_preview', 'view_products_link']
 
-        return  ['name_en', 'image_preview',  'products_count','view_products_link',]
-
-    def has_delete_permission(self, request, obj=None):
-        # Masque le bouton « Supprimer » et bloque l'action en masse
-        # pour les catégories liées à des produits.
-        if obj is not None and obj.products.exists():
-            return False
-        return super().has_delete_permission(request, obj)
+        return ['name_en', 'image_preview', 'view_products_link']
 
     @admin.display(description="Image")
     def image_preview(self, obj):
@@ -53,14 +45,13 @@ class CategoryAdmin(admin.ModelAdmin):
     def products_count(self, obj):
         return obj.products.count()
 
-    @admin.display(description=_("Voir les produits"))
+    @admin.display(description=_("Produits"))
     def view_products_link(self, obj):
-        if not obj.products.exists():
-            return "aucun produit lié"
+        count = obj.products.count()
+        if not count:
+            return _("aucun produit lié")
         url = (
             reverse('admin:shopKingApp_product_changelist')
             + f'?categories__id__exact={obj.pk}'
         )
-        return format_html('<a href="{}">{}</a>', url, _("Voir les produits"))
-    
-   
+        return format_html('<a href="{}">{} ({})</a>', url, _("Voir les produits"), count)
