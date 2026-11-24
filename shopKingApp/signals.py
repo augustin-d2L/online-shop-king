@@ -1,7 +1,7 @@
 from django.db.models import ProtectedError
 from django.db.models.signals import pre_save, post_delete, pre_delete
 from django.dispatch import receiver
-from .models import Category, Product, ProductImage
+from .models import Category, Product, ProductImage, ProductVariant
 
 # Signal pour supprimer l'ancienne image d'un post lorsque l'image est modifiée
 @receiver(pre_save, sender=Category)
@@ -47,3 +47,24 @@ def delete_product_display_image(sender, instance, **kwargs):
         ProductImage.objects.filter(
             pk=instance.display_image_id, variants__isnull=True, displayed_product__isnull=True
         ).delete()
+
+
+# Signal pour supprimer l'image associée à une variante de produit lorsque la variante est supprimée
+@receiver(pre_delete, sender=ProductVariant)
+def delete_variant_images(sender, instance, **kwargs):
+
+    autres_variantes = ProductVariant.objects.exclude(pk=instance.pk)
+    orphelines = (ProductImage.objects.filter(variants=instance).exclude(variants__in=autres_variantes))
+    for image in orphelines:
+        image.delete()
+
+
+# Supprime l'ancien fichier quand l'image d'un ProductImage est remplacée
+@receiver(pre_save, sender=ProductVariant)
+def product_image_pre_save(sender, instance, **kwargs):
+    if not instance.pk:
+        return
+    autres_variantes = ProductVariant.objects.exclude(pk=instance.pk)
+    orphelines = (ProductImage.objects.filter(variants=instance).exclude(variants__in=autres_variantes))
+    for image in orphelines:
+        image.delete()
