@@ -1,7 +1,12 @@
 from typing import Any
+from django import forms
 from django.contrib import admin
 from django.db.models.query import QuerySet
-from ..models import ProductVariant
+from django.utils.html import format_html_join, format_html
+from django.utils.safestring import mark_safe
+from django.urls import reverse
+
+from ..models import ProductVariant, ProductImage
 
 
 class InStockFilter(admin.SimpleListFilter):
@@ -17,10 +22,51 @@ class InStockFilter(admin.SimpleListFilter):
         if self.value() == "non":
             return queryset.filter(stock_quantity=0)
         return queryset
+    
+
+class ImageChoiceField(forms.ModelMultipleChoiceField):
+    def label_from_instance(self, obj):
+        return format_html(
+            '<img src="{}" style="max-height:120px; border-radius:6px; vertical-align:middle;">',
+            obj.image.url,
+        )
+    
+
+class MultipleFileInput(forms.ClearableFileInput):
+    allow_multiple_selected = True
 
 
-@admin.register(ProductVariant)# colonne si y'a encore du stock
+class MultipleImageField(forms.ImageField):
+    def __init__(self, *args, **kwargs):
+        kwargs.setdefault("widget", MultipleFileInput())
+        super().__init__(*args, **kwargs)
+
+    def clean(self, data, initial=None):
+        if not data:
+            return []
+        if not isinstance(data, (list, tuple)):
+            data = [data]
+        single_file_clean = super().clean
+        return [single_file_clean(file, initial) for file in data]
+
+
+class ProductVariantAdminForm(forms.ModelForm):
+    new_images = MultipleImageField(
+        required=False,
+        label="Ajouter des images",
+    )
+
+    class Meta:
+        model = ProductVariant
+        fields = "__all__"
+
+    class Media:
+        css = {"all": ["css/admin_variant_images.css"]}
+
+
+@admin.register(ProductVariant)
 class ProductVariantAdmin(admin.ModelAdmin):
+    form = ProductVariantAdminForm
     #=== page d'affichage ===
     list_display = ['sku', 'product', 'price', 'stock_quantity', 'is_in_stock']
     ordering = ['product', 'sku']
@@ -34,19 +80,36 @@ class ProductVariantAdmin(admin.ModelAdmin):
     #=== page de modification ===
     fieldsets = [
         ("Produit parent", {"fields": ["product"]}),
-        ("Informations technique", {"fields": ["sku", ("price", "stock_quantity",), ]}),
-        ("Images", {"fields": ["images"]})
-        # TODO : mettre une preview des images actuelles avec bouton delete
-        # bouton qui permet de selectionner une autre image
-        # bouton pour ajouter une image a cette variante
+        ("Informations technique", {"fields": ["sku", ("price", "stock_quantity",)]}),
+        ("Images", {"fields": ["images", "new_images"]})
     ]
 
     #=== page d'ajout ===
     add_fieldsets = [
         ("Produit parent", {"fields": ["product"]}),
-        ("Informations technique", {"fields": ["sku", ("price", "stock_quantity",), ]}),
-        ("Images", {"fields": ["images"]})
+        ("Informations technique", {"fields": ["sku", ("price", "stock_quantity",)]}),
+        ("Images", {"fields": ["images", "new_images"]})
     ]
+
+    #=== - ===
+    def formfield_for_manytomany(self, db_field, request, **kwargs):
+        if db_field.name == "images":
+            kwargs["widget"] = forms.CheckboxSelectMultiple
+            kwargs["form_class"] = ImageChoiceField
+        return super().formfield_for_manytomany(db_field, request, **kwargs)
+    
+    def formfield_for_dbfield(self, db_field, request, **kwargs):
+        formfield = super().formfield_for_dbfield(db_field, request, **kwargs)
+        if db_field.name == "images":
+            formfield.widget.can_add_related = False 
+        return formfield
+
+    def save_related(self, request, form, formsets, change):
+        super().save_related(request, form, formsets, change)  
+        new_files = form.cleaned_data.get("new_images", [])
+        if new_files:
+            images = [ProductImage.objects.create(image=file) for file in new_files]
+            form.instance.images.add(*images)
 
     #=== choix entre ajout et modification
     def get_fieldsets(self, request, obj=None):
