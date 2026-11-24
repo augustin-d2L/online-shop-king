@@ -1,10 +1,226 @@
 {% extends 'base.html' %}
 
-{% block title %}Accueil · Shop King{% endblock %}
+{% block title %}Shop King · Pièces introuvables{% endblock %}
 
 {% block content %}
-<section class="section">
-  <h1>Shop King</h1>
-  <p>Bienvenue sur la boutique.</p>
+{# ponytail: pièces codées en dur depuis la maquette ; les liens pointent vers la boutique tant que la fiche produit n'existe pas #}
+<!-- Hero : la pièce du mois, à l'échelle humaine -->
+<section class="hero">
+  <div class="container">
+    <div class="row g-4 g-lg-5 align-items-end">
+      <div class="col-12 col-lg-4">
+        <p class="hero-eyebrow caps">Arrivage du mois · Ne demandez pas d'où</p>
+        <h1 class="hero-name">Shop King</h1>
+        <p class="hero-statement">Couronnes royales, chefs-d'œuvre et orfèvrerie impériale. Officiellement, ils sont tous encore au musée.</p>
+        <ul class="label">
+          <li><span>Le Baiser, Gustav Klimt</span><span>1908</span></li>
+          <li>Huile et feuille d'or sur toile</li>
+          <li>180 × 180 cm</li>
+        </ul>
+        <p class="links"><a href="#couronnes">Voir les pièces ↓</a><a href="{% url 'contact' %}">Demander un accès</a></p>
+      </div>
+      <div class="col-12 col-lg-8">
+        <figure class="scaled">
+          <div class="scaled-art" style="--ratio: 1 / 1"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/4/40/The_Kiss_-_Gustav_Klimt_-_Google_Cultural_Institute.jpg/960px-The_Kiss_-_Gustav_Klimt_-_Google_Cultural_Institute.jpg" alt="Le Baiser, Gustav Klimt"></div>
+          <div class="scaled-figure" aria-hidden="true">
+            <svg style="height: 94.4%" viewBox="0 0 40 170" preserveAspectRatio="xMidYMax meet"><circle cx="20" cy="10" r="9.5"/><rect x="11" y="23" width="18" height="52" rx="7"/><rect x="5.5" y="26" width="5" height="45" rx="2.5"/><rect x="29.5" y="26" width="5" height="45" rx="2.5"/><rect x="12" y="73" width="7" height="97" rx="3.5"/><rect x="21" y="73" width="7" height="97" rx="3.5"/></svg>
+          </div>
+          <div class="ruler" aria-hidden="true"><span style="bottom: 0">0</span><span style="bottom: 27.8%"></span><span style="bottom: 55.6%">1 m</span><span style="bottom: 83.3%"></span></div>
+        </figure>
+        <p class="note">Présentée à l'échelle. La silhouette mesure 1,70 m. Celle du gardien de musée, aussi.</p>
+      </div>
+    </div>
+  </div>
 </section>
+
+<!-- La maison -->
+<section id="maison" class="section">
+  <div class="container">
+    <div class="section-heading">
+      <div class="section-heading-spine"><p class="section-heading-eyebrow">La maison</p></div>
+      <div><h2>Ce que nous ne faisons pas</h2></div>
+    </div>
+    <p class="lead-text">Nous ne posons pas de questions. Nous vous demandons de ne pas en poser non plus.</p>
+    <div class="row g-4 g-lg-5">
+      <div class="col-12 col-lg-7 body-text">
+        <p>Chaque pièce de ce catalogue figure, quelque part, dans l'inventaire d'un musée, d'un trésor ou d'une famille régnante. Ce qui est accroché là-bas est peut-être l'original. Ou peut-être pas. Ce n'est plus notre problème, et bientôt plus le vôtre.</p>
+        <p>Tout est dessiné à l'échelle pour une raison simple : une couronne de treize centimètres tient dans une poche intérieure, un tableau de deux mètres ne tient dans aucune voiture. Mieux vaut le savoir avant de commander.</p>
+      </div>
+      <div class="col-12 col-lg-4 offset-lg-1">
+        <ul class="register">
+          <li><span>Spécialités</span><span>Couronnes, tableaux</span></li>
+          <li><span>Pièces au catalogue</span><span>{{ product_count }}</span></li>
+          <li><span>Factures émises</span><span>Aucune</span></li>
+        </ul>
+      </div>
+    </div>
+    <p class="signature">Shop King<small>Quelque part, novembre 2026</small></p>
+  </div>
+</section>
+
+<!-- Couronnes et objets, à l'échelle (bande = 30 cm) -->
+<section id="couronnes" class="section">
+  <div class="container">
+    <div class="section-heading">
+      <div class="section-heading-spine"><p class="section-heading-eyebrow">Couronnes</p></div>
+      <div><h2>Cinq couronnes, à l'échelle</h2><p>Toutes à la même échelle, pour comparer ce qui rentre dans un sac. La barre mesure dix centimètres.</p></div>
+    </div>
+    <p class="scale-key caps" style="--bar: calc(var(--band) / 3)">10 cm</p>
+    <div class="row g-3 g-md-4 gy-5">
+      <div class="col-6 col-md-4">
+        <div class="piece-stage"><a class="piece-art" href="{% url 'shop' %}" style="--h: 43.3%; --ratio: 1468 / 1398"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/1-Crown_of_Empress_Eug%C3%A9nieDSC_0247blacken.jpg/960px-1-Crown_of_Empress_Eug%C3%A9nieDSC_0247blacken.jpg" alt="Couronne de l'impératrice Eugénie" loading="lazy"></a></div>
+        <p class="piece-title"><span>01</span>Couronne de l'impératrice Eugénie</p>
+        <p class="piece-meta">1855 · Or, diamants, émeraudes · H. 13 cm</p>
+        <p class="status is-available">Disponible</p>
+      </div>
+      <div class="col-6 col-md-4">
+        <div class="piece-stage"><a class="piece-art" href="{% url 'shop' %}" style="--h: 80%; --ratio: 5237 / 3992"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/0/08/Crown_of_Louis_XV_%28after_Claude_Ronde%29%2C_1722%2C_at_the_Louvre%2C_Paris.jpg/960px-Crown_of_Louis_XV_%28after_Claude_Ronde%29%2C_1722%2C_at_the_Louvre%2C_Paris.jpg" alt="Couronne du sacre de Louis XV" loading="lazy"></a></div>
+        <p class="piece-title"><span>02</span>Couronne du sacre de Louis XV</p>
+        <p class="piece-meta">1722 · Vermeil, perles, pierres · H. 24 cm</p>
+        <p class="status">Réservée</p>
+      </div>
+      <div class="col-6 col-md-4">
+        <div class="piece-stage"><a class="piece-art" href="{% url 'shop' %}" style="--h: 52%; --ratio: 3 / 2"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/4/40/Holy_Roman_Empire_Crown_%28Imperial_Treasury%29.jpg/960px-Holy_Roman_Empire_Crown_%28Imperial_Treasury%29.jpg" alt="Couronne impériale du Saint-Empire" loading="lazy"></a></div>
+        <p class="piece-title"><span>03</span>Couronne impériale du Saint-Empire</p>
+        <p class="piece-meta">Xe siècle · Or, émail, pierres · H. 15,6 cm</p>
+        <p class="status">Sur demande</p>
+      </div>
+      <div class="col-6 col-md-4">
+        <div class="piece-stage"><a class="piece-art" href="{% url 'shop' %}" style="--h: 65.7%; --ratio: 1500 / 1750"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/A_Szent_Korona_el%C3%B6lr%C5%91l_2.jpg/960px-A_Szent_Korona_el%C3%B6lr%C5%91l_2.jpg" alt="Sainte Couronne de Hongrie" loading="lazy"></a></div>
+        <p class="piece-title"><span>04</span>Sainte Couronne de Hongrie</p>
+        <p class="piece-meta">XIe–XIIe siècle · Or, émail cloisonné · H. 19,7 cm</p>
+        <p class="status">Partie</p>
+      </div>
+      <div class="col-6 col-md-4">
+        <div class="piece-stage"><a class="piece-art" href="{% url 'shop' %}" style="--h: 42%; --ratio: 2191 / 1461"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/9/99/FabergeCoronationEgg.jpg/960px-FabergeCoronationEgg.jpg" alt="Œuf du Couronnement, Fabergé" loading="lazy"></a></div>
+        <p class="piece-title"><span>05</span>Œuf du Couronnement, Fabergé</p>
+        <p class="piece-meta">1897 · Or, émail guilloché, diamants · H. 12,6 cm</p>
+        <p class="status is-available">Disponible</p>
+      </div>
+    </div>
+    <a class="more" href="{% url 'shop' %}">Toute la boutique, avec les prix →</a>
+  </div>
+</section>
+
+<!-- Tableaux, à l'échelle (bande = 2 m) -->
+<section id="tableaux" class="section">
+  <div class="container">
+    <div class="section-heading">
+      <div class="section-heading-spine"><p class="section-heading-eyebrow">Tableaux</p></div>
+      <div><h2>Cinq tableaux, dessinés à l'échelle</h2><p>Même échelle pour tous. Au-delà d'un mètre, prévoyez une camionnette. La barre mesure un mètre.</p></div>
+    </div>
+    <p class="scale-key caps" style="--bar: calc(var(--band) / 2)">1 m</p>
+    <div class="row g-3 g-md-4 gy-5">
+      <div class="col-6 col-md-4">
+        <div class="piece-stage"><a class="piece-art" href="{% url 'shop' %}" style="--h: 90%; --ratio: 1 / 1"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/4/40/The_Kiss_-_Gustav_Klimt_-_Google_Cultural_Institute.jpg/960px-The_Kiss_-_Gustav_Klimt_-_Google_Cultural_Institute.jpg" alt="Le Baiser, Gustav Klimt" loading="lazy"></a></div>
+        <p class="piece-title"><span>06</span>Le Baiser, Gustav Klimt</p>
+        <p class="piece-meta">1908 · Huile et feuille d'or · 180 × 180 cm</p>
+        <p class="status is-available">Disponible</p>
+      </div>
+      <div class="col-6 col-md-4">
+        <div class="piece-stage"><a class="piece-art" href="{% url 'shop' %}" style="--h: 36.85%; --ratio: 92.1 / 73.7"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/e/ea/Van_Gogh_-_Starry_Night_-_Google_Art_Project.jpg/960px-Van_Gogh_-_Starry_Night_-_Google_Art_Project.jpg" alt="La Nuit étoilée, Vincent van Gogh" loading="lazy"></a></div>
+        <p class="piece-title"><span>07</span>La Nuit étoilée, Van Gogh</p>
+        <p class="piece-meta">1889 · Huile sur toile · 73,7 × 92,1 cm</p>
+        <p class="status">Réservée</p>
+      </div>
+      <div class="col-6 col-md-4">
+        <div class="piece-stage"><a class="piece-art" href="{% url 'shop' %}" style="--h: 24%; --ratio: 63 / 48"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/59/Monet_-_Impression%2C_Sunrise.jpg/960px-Monet_-_Impression%2C_Sunrise.jpg" alt="Impression, soleil levant, Claude Monet" loading="lazy"></a></div>
+        <p class="piece-title"><span>08</span>Impression, soleil levant, Monet</p>
+        <p class="piece-meta">1872 · Huile sur toile · 48 × 63 cm</p>
+        <p class="status is-available">Disponible</p>
+      </div>
+      <div class="col-6 col-md-4">
+        <div class="piece-stage"><a class="piece-art" href="{% url 'shop' %}" style="--h: 22.25%; --ratio: 39 / 44.5"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/0/0f/1665_Girl_with_a_Pearl_Earring.jpg/960px-1665_Girl_with_a_Pearl_Earring.jpg" alt="La Jeune Fille à la perle, Johannes Vermeer" loading="lazy"></a></div>
+        <p class="piece-title"><span>09</span>La Jeune Fille à la perle, Vermeer</p>
+        <p class="piece-meta">v. 1665 · Huile sur toile · 44,5 × 39 cm</p>
+        <p class="status">Partie</p>
+      </div>
+      <div class="col-6 col-md-4">
+        <div class="piece-stage"><a class="piece-art" href="{% url 'shop' %}" style="--h: 12.85%; --ratio: 37.9 / 25.7"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a5/Tsunami_by_hokusai_19th_century.jpg/960px-Tsunami_by_hokusai_19th_century.jpg" alt="La Grande Vague de Kanagawa, Hokusai" loading="lazy"></a></div>
+        <p class="piece-title"><span>10</span>La Grande Vague, Hokusai</p>
+        <p class="piece-meta">v. 1831 · Estampe sur bois · 25,7 × 37,9 cm</p>
+        <p class="status is-available">Disponible</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- De près -->
+<section id="details" class="section">
+  <div class="container">
+    <div class="section-heading">
+      <div class="section-heading-spine"><p class="section-heading-eyebrow">Matière</p></div>
+      <div><h2>De près</h2><p>Les détails qui prouvent qu'il ne s'agit pas d'une copie. Ou d'une très, très bonne.</p></div>
+    </div>
+    <div class="row g-3 g-md-4">
+      <div class="col-6 col-md-4"><figure class="detail m-0"><div class="detail-frame"><img style="--pos: 50% 62%; --zoom: 3" src="https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/1-Crown_of_Empress_Eug%C3%A9nieDSC_0247blacken.jpg/960px-1-Crown_of_Empress_Eug%C3%A9nieDSC_0247blacken.jpg" alt="" loading="lazy"></div><figcaption class="mt-3"><span>Émeraudes serties sur le bandeau</span><em>Couronne de l'impératrice Eugénie, 1855</em></figcaption></figure></div>
+      <div class="col-6 col-md-4"><figure class="detail m-0"><div class="detail-frame"><img style="--pos: 55% 78%; --zoom: 4" src="https://upload.wikimedia.org/wikipedia/commons/thumb/4/40/The_Kiss_-_Gustav_Klimt_-_Google_Cultural_Institute.jpg/960px-The_Kiss_-_Gustav_Klimt_-_Google_Cultural_Institute.jpg" alt="" loading="lazy"></div><figcaption class="mt-3"><span>Feuille d'or posée sur la robe</span><em>Le Baiser, 1908</em></figcaption></figure></div>
+      <div class="col-6 col-md-4"><figure class="detail m-0"><div class="detail-frame"><img style="--pos: 45% 30%; --zoom: 4" src="https://upload.wikimedia.org/wikipedia/commons/thumb/e/ea/Van_Gogh_-_Starry_Night_-_Google_Art_Project.jpg/960px-Van_Gogh_-_Starry_Night_-_Google_Art_Project.jpg" alt="" loading="lazy"></div><figcaption class="mt-3"><span>Le ciel peint en touches épaisses</span><em>La Nuit étoilée, 1889</em></figcaption></figure></div>
+      <div class="col-6 col-md-4"><figure class="detail m-0"><div class="detail-frame"><img style="--pos: 62% 58%; --zoom: 5" src="https://upload.wikimedia.org/wikipedia/commons/thumb/0/0f/1665_Girl_with_a_Pearl_Earring.jpg/960px-1665_Girl_with_a_Pearl_Earring.jpg" alt="" loading="lazy"></div><figcaption class="mt-3"><span>La perle, deux touches de blanc</span><em>La Jeune Fille à la perle, v. 1665</em></figcaption></figure></div>
+      <div class="col-6 col-md-4"><figure class="detail m-0"><div class="detail-frame"><img style="--pos: 22% 28%; --zoom: 3" src="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a5/Tsunami_by_hokusai_19th_century.jpg/960px-Tsunami_by_hokusai_19th_century.jpg" alt="" loading="lazy"></div><figcaption class="mt-3"><span>L'écume en griffes</span><em>La Grande Vague, v. 1831</em></figcaption></figure></div>
+      <div class="col-6 col-md-4"><figure class="detail m-0"><div class="detail-frame"><img style="--pos: 50% 22%; --zoom: 3" src="https://upload.wikimedia.org/wikipedia/commons/thumb/0/08/Crown_of_Louis_XV_%28after_Claude_Ronde%29%2C_1722%2C_at_the_Louvre%2C_Paris.jpg/960px-Crown_of_Louis_XV_%28after_Claude_Ronde%29%2C_1722%2C_at_the_Louvre%2C_Paris.jpg" alt="" loading="lazy"></div><figcaption class="mt-3"><span>La fleur de lys sommitale</span><em>Couronne du sacre de Louis XV, 1722</em></figcaption></figure></div>
+    </div>
+  </div>
+</section>
+
+<!-- Étapes : de la vente à la livraison -->
+<section id="methode" class="section">
+  <div class="container">
+    <div class="section-heading">
+      <div class="section-heading-spine"><p class="section-heading-eyebrow">Méthode</p></div>
+      <div><h2>Du musée à votre coffre</h2><p>Une pièce de ce niveau ne voyage pas vite. Voici le temps qu'elle passe entre nos mains, et le temps qu'elle passe à se faire oublier.</p></div>
+    </div>
+    <p class="steps-key caps"><span>Entre nos mains</span><span>Au frais</span></p>
+    <div class="step row g-2 g-md-3 align-items-center">
+      <div class="col-12 col-md-4"><p class="step-name"><span>01</span>Arrivage</p><p class="step-note">La pièce nous parvient. Comment, nous n'en savons rien et c'est très bien ainsi.</p></div>
+      <div class="col-12 col-md-5"><span class="track"><i style="margin-left: 0"></i><i class="work" style="width: 2.2%"></i><i class="wait" style="width: 10.28%"></i></span></div>
+      <div class="col-12 col-md-3"><p class="step-figures"><span>3 jours</span><span>2 semaines</span></p></div>
+    </div>
+    <div class="step row g-2 g-md-3 align-items-center">
+      <div class="col-12 col-md-4"><p class="step-name"><span>02</span>Refroidissement</p><p class="step-note">On attend que les journaux passent à autre chose. C'est l'étape la plus longue.</p></div>
+      <div class="col-12 col-md-5"><span class="track"><i style="margin-left: 12.48%"></i><i class="work" style="width: 3.67%"></i><i class="wait" style="width: 30.84%"></i></span></div>
+      <div class="col-12 col-md-3"><p class="step-figures"><span>5 jours</span><span>6 semaines</span></p></div>
+    </div>
+    <div class="step row g-2 g-md-3 align-items-center">
+      <div class="col-12 col-md-4"><p class="step-name"><span>03</span>Expertise</p><p class="step-note">Un expert qui n'a pas de nom vérifie que c'est bien l'original, et non celui du musée.</p></div>
+      <div class="col-12 col-md-5"><span class="track"><i style="margin-left: 46.99%"></i><i class="work" style="width: 7.34%"></i><i class="wait" style="width: 20.56%"></i></span></div>
+      <div class="col-12 col-md-3"><p class="step-figures"><span>10 jours</span><span>4 semaines</span></p></div>
+    </div>
+    <div class="step row g-2 g-md-3 align-items-center">
+      <div class="col-12 col-md-4"><p class="step-name"><span>04</span>Nouvelle histoire</p><p class="step-note">Toute pièce mérite un passé. Le sien commence à peu près maintenant.</p></div>
+      <div class="col-12 col-md-5"><span class="track"><i style="margin-left: 74.89%"></i><i class="work" style="width: 0.73%"></i><i class="wait" style="width: 15.42%"></i></span></div>
+      <div class="col-12 col-md-3"><p class="step-figures"><span>1 jour</span><span>3 semaines</span></p></div>
+    </div>
+    <div class="step row g-2 g-md-3 align-items-center">
+      <div class="col-12 col-md-4"><p class="step-name"><span>05</span>Transit</p><p class="step-note">Caisse banalisée, étiquetée « vaisselle ». Personne n'ouvre jamais la vaisselle.</p></div>
+      <div class="col-12 col-md-5"><span class="track"><i style="margin-left: 91.04%"></i><i class="work" style="width: 1.47%"></i><i class="wait" style="width: 7.34%"></i></span></div>
+      <div class="col-12 col-md-3"><p class="step-figures"><span>2 jours</span><span>10 jours</span></p></div>
+    </div>
+    <div class="step row g-2 g-md-3 align-items-center">
+      <div class="col-12 col-md-4"><p class="step-name"><span>06</span>Remise</p><p class="step-note">En main propre, sans reçu, sans photo, sans poignée de main.</p></div>
+      <div class="col-12 col-md-5"><span class="track"><i style="margin-left: 99.4%"></i><i class="work" style="width: .6%"></i></span></div>
+      <div class="col-12 col-md-3"><p class="step-figures"><span>4 h</span><span>—</span></p></div>
+    </div>
+    <div class="steps-total"><span class="caps">De la vitrine du musée à la vôtre</span><b>environ 4 mois et demi</b></div>
+  </div>
+</section>
+
+<!-- Garanties -->
+<section id="garanties" class="section">
+  <div class="container">
+    <div class="section-heading">
+      <div class="section-heading-spine"><p class="section-heading-eyebrow">Règles</p></div>
+      <div><h2>Les règles de la maison</h2></div>
+    </div>
+        <ul class="register register-lg">
+          <li><span>Accès</span><span>Sur parrainage uniquement</span></li>
+          <li><span>Provenance</span><span>Ne se demande pas</span></li>
+          <li><span>Photos</span><span>Interdites, y compris chez vous</span></li>
+          <li><span>Exposition</span><span>Jamais aux fenêtres</span></li>
+          <li><span>Retours</span><span>Aucun, pour des raisons évidentes</span></li>
+          <li><span>Silence</span><span>Compris dans le prix</span></li>
+        </ul>
+  </div>
+</section>
+
 {% endblock %}

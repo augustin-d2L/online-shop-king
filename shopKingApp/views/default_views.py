@@ -2,14 +2,14 @@ from django.shortcuts import render
 from django.views.generic import ListView
 from django.views.generic.base import View
 
-from shopKingApp.models import Category
+from shopKingApp.models import Category, Product
 
 
 class IndexView(View):
     template_name = "shopKingApp/index.html"
 
     def get(self, request):
-        return render(request, self.template_name)
+        return render(request, self.template_name, {"product_count": Product.objects.count()})
 
 
 class ShopView(ListView):
