@@ -5,18 +5,51 @@
 {% block content %}
 <section class="section">
 	<div class="section-heading">
-		<div class="section-heading-spine"><p class="section-heading-eyebrow">Catalogue</p></div>
-		<div><h1>Nos catégories</h1></div>
-	</div>
-
-	<div class="row g-3 g-md-4">
-		{% for category in categories %}
-		<div class="col-6 col-md-4 col-lg-3">
-			<p>{{ category.name }}</p>
+		<div class="section-heading-spine">
+			<p class="section-heading-eyebrow">Catalogue</p>
 		</div>
+		<div>
+			<h1>Nos catégories</h1>
+		</div>
+	</div>
+	<nav class="filters caps" aria-label="Filtrer">
+		<a class="{% if not current_filter %}is-active{% endif %}"
+			href="?{% if current_sort %}sort={{ current_sort }}{% endif %}">Toutes ({{ total_products }})</a>
+		{% for category in categories %}
+		{% if category.product_count > 0 %}
+		<a class="{% if current_filter == category.pk|stringformat:'s' %}is-active{% endif %}"
+			href="?filter={{ category.pk }}{% if current_sort %}&sort={{ current_sort }}{% endif %}">
+			{{ category.name }} ({{ category.product_count }})
+		</a>
+		{% else %}
+
+		{% endif %}
 		{% empty %}
-		<p>Aucune catégorie pour le moment.</p>
+		<span class="filters-empty">Aucune catégorie pour le moment.</span>
+		{% endfor %}
+
+		<a class="ms-auto"
+			href="?{% if current_filter %}filter={{ current_filter }}&{% endif %}sort={% if current_sort == 'price_desc' %}price_asc{% else %}price_desc{% endif %}">
+			Trier : prix {% if current_sort == 'price_desc' %}↓{% else %}↑{% endif %}
+		</a>
+	</nav>
+	<div class="row g-3 g-md-4 gy-5">
+		{% for product in products %}
+		<article class="col-6 col-md-4 col-lg-3">
+			<a class="card-piece" href="{% url 'product' pk=product.pk %}">
+				<div class="frame">
+					<img src="{{product.display_image.image.url}}" alt="{{product.name}}" loading="lazy">
+				</div>
+				<p class="piece-title">{{product.name}}</p>
+				<p class="piece-meta">{{product.description}}</p>
+				<p class="card-foot"><b>{{product.best_price}} $</b><span class="status is-available">{% if product.is_available %}En stock{% else %}Rupture{% endif %}</span></p>
+			</a>
+		</article>
+		{% empty %}
+		<span class="filters-empty">Aucun produit pour cette sélection.</span>
 		{% endfor %}
 	</div>
+
+
 </section>
 {% endblock %}
