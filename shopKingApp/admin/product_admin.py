@@ -58,6 +58,17 @@ class ProductAdmin(admin.ModelAdmin):
                 pk=old_id, variants__isnull=True, displayed_product__isnull=True
             ).delete()
 
+    def save_formset(self, request, form, formset, change):
+        instances = formset.save(commit=False)
+
+        for instance in instances:
+            if isinstance(instance, ProductVariant):
+                instance.image = form.instance.display_image
+
+            instance.save()
+
+        formset.save_m2m()
+
 
 @admin.register(ProductImage)
 class ProductImageAdmin(admin.ModelAdmin):
