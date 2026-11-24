@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+
+{% block title %}Contact · Shop King{% endblock %}
+
+{% block content %}
+<section id="contact" class="section">
+  <div class="container">
+    <div class="section-heading">
+      <div class="section-heading-spine"><p class="section-heading-eyebrow">Contact</p></div>
+      <div><h2>Demander un accès</h2><p>Les pièces se voient sur place, jamais en photo. Voici les prochaines fenêtres.</p></div>
+    </div>
+    <div class="row g-4 g-lg-5">
+      <div class="col-12 col-lg-5">
+        <p class="caps" style="color: var(--accent)">Prochaines fenêtres</p>
+        <div class="open-day"><span><small>Jeudi</small>12 novembre</span><span>Les couronnes, sorties de leurs écrins.<b>Ouvert</b></span></div>
+        <div class="open-day"><span><small>Vendredi</small>20 novembre</span><span>Les tableaux, à la lampe torche.<b>Presque complet</b></span></div>
+        <div class="open-day"><span><small>Jeudi</small>26 novembre</span><span>Petits formats, faciles à transporter.<b>Ouvert</b></span></div>
+        <div class="open-day"><span><small>Vendredi</small>4 décembre</span><span>Collectionneurs. Conservateurs de musée s'abstenir.<b>Sur parrainage</b></span></div>
+        <p class="mt-4" style="color: var(--ink)">Adresse communiquée la veille, à voix basse</p>
+        <p>Venez seul, sans téléphone. Si vous ne savez pas qui vous a parrainé, c'est que personne ne l'a fait.</p>
+        <p><a class="underline" href="mailto:contact@example.com">contact@example.com</a></p>
+        <p class="small-print">Une pièce réservée l'est pour quinze jours, pas davantage. Si le musée annonce l'avoir retrouvée entre-temps, c'est qu'il expose une copie. Gardez le secret, cela leur fait plaisir.</p>
+      </div>
+      <div class="col-12 col-lg-7">
+        <form class="row g-4" action="#">
+          <div class="col-12 col-md-6 field"><label class="caps" for="nom">Un pseudonyme</label><input id="nom" type="text"></div>
+          <div class="col-12 col-md-6 field"><label class="caps" for="courriel">Un courriel jetable</label><input id="courriel" type="email"></div>
+          <div class="col-12 col-md-6 field"><label class="caps" for="sujet">C'est au sujet de</label>
+            <select id="sujet"><option>Voir une pièce en particulier</option><option>Proposer une pièce</option><option>Une commande sur mesure</option><option>Je suis journaliste (non)</option></select></div>
+          <div class="col-12 col-md-6 field"><label class="caps" for="jour">Votre parrain</label><input id="jour" type="text"></div>
+          <div class="col-12 field"><label class="caps" for="message">La pièce que vous cherchez, même si elle est « au musée »</label><textarea id="message" rows="4"></textarea></div>
+          <div class="col-12"><button class="btn-ink" type="submit">Demander un accès</button></div>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

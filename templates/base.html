@@ -6,28 +6,32 @@
   <title>{% block title %}Shop King{% endblock %}</title>
   <link rel="icon" href="{% static 'img/favicon.ico' %}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Encode+Sans:wght@400;500;700&family=PT+Serif&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Encode+Sans:wght@400;500;600;700&family=PT+Serif:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link href="{% static 'css/styles.css' %}" rel="stylesheet">
+  <link href="{% static 'css/styles.css' %}?v=3" rel="stylesheet">
 </head>
-<body>
+<body id="top">
+  {% url 'index' as home %}
   <header class="site-header">
     <div class="container">
-      <a class="site-brand" href="{% url 'index' %}">Shop King</a>
-      <nav class="site-nav">
-        <a href="{% url 'index' %}">Accueil</a>
-        <a href="{% url 'shop' %}">Boutique</a>
-      </nav>
+      <div class="site-header-meta caps"><span>Accès sur parrainage</span><span>Localisation non communiquée</span></div>
+      <a class="site-brand" href="{{ home }}">Shop King</a>
+      <p class="site-tagline">Des pièces qu'on n'est pas censé avoir</p>
     </div>
   </header>
+  <nav class="site-nav" aria-label="Navigation principale">
+    <div class="container"><div>
+      <a href="{% url 'shop' %}">Boutique</a><a href="{{ home }}#garanties">Règles</a><a href="{% url 'contact' %}">Contact</a><a href="{% url 'cart' %}">Panier</a>
+    </div></div>
+  </nav>
 
-  <main class="container">
+  <main>
     {% block content %}{% endblock %}
   </main>
 
   <footer class="site-footer">
     <div class="container">
-      <div class="footer-head"><a class="footer-brand" href="index.html">Shop King</a><span class="caps" style="color: var(--faint)">Des pièces qu'on n'est pas censé avoir</span></div>
+      <div class="footer-head"><a class="footer-brand" href="{{ home }}">Shop King</a><span class="caps" style="color: var(--faint)">Des pièces qu'on n'est pas censé avoir</span></div>
       <div class="row g-0 footer-body">
         <div class="col-12 col-lg-6">
           <span class="footer-label caps">Colophon</span>
