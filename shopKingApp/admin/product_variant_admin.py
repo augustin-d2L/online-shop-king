@@ -36,6 +36,9 @@ class ProductVariantAdmin(admin.ModelAdmin):
         ("Produit parent", {"fields": ["product"]}),
         ("Informations technique", {"fields": ["sku", ("price", "stock_quantity",)]}),
         ("Images", {"fields": ["images"]})
+        # TODO : mettre une preview des images actuelles avec bouton delete
+        # bouton qui permet de selectionner une autre image
+        # bouton pour ajouter une image a cette variante
     ]
 
     #=== page d'ajout ===
