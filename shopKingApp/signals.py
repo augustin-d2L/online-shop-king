@@ -52,7 +52,8 @@ def delete_product_display_image(sender, instance, **kwargs):
 # Signal pour supprimer l'image associée à une variante de produit lorsque la variante est supprimée
 @receiver(pre_delete, sender=ProductVariant)
 def delete_variant_images(sender, instance, **kwargs):
-
+    if not instance.pk:
+      return
     autres_variantes = ProductVariant.objects.exclude(pk=instance.pk)
     orphelines = (ProductImage.objects.filter(variants=instance).exclude(variants__in=autres_variantes))
     for image in orphelines:
