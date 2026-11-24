@@ -1,9 +1,9 @@
 from django.shortcuts import render
-from django.views.generic import ListView
+from django.views.generic import ListView, DetailView
 from django.views.generic.base import View
-
-from shopKingApp.models import Category, Product
-
+from django.utils import timezone
+from shopKingApp.models import Category, ProductVariant, Product, Discount
+from django.db.models import Count
 
 class IndexView(View):
     template_name = "shopKingApp/index.html"
@@ -13,6 +13,22 @@ class IndexView(View):
 
 
 class ShopView(ListView):
-    model = Category
+    model = Product
     template_name = "shopKingApp/boutique.html"
-    context_object_name = "categories"
+    context_object_name = "products"
+    paginate_by = 16
+    ordering = ["name"]   
+
+    def get_context_data(self, **kwargs):
+        
+        context = super().get_context_data(**kwargs)
+        context["categories"] = (Category.objects.annotate(product_count=Count("products")).order_by("name"))
+        context["total_products"] = Product.objects.count()
+        context["current_filter"] = self.request.GET.get("filter", "")
+        context["current_sort"] = self.request.GET.get("sort", "")
+        return context
+    
+class ProductView(DetailView):
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        return context

@@ -1,7 +1,8 @@
 from django.db import models
 from django.db.models import F, Q
 from django.core.exceptions import ValidationError
-
+from decimal import Decimal
+from django.utils import timezone
 
 class Product(models.Model):
     name = models.CharField(max_length=100)
@@ -17,6 +18,14 @@ class Product(models.Model):
         verbose_name = 'Produit'
         verbose_name_plural = 'Produits'
         ordering = ['name']
+
+    @property
+    def best_price(self):
+        return min((v.best_price for v in self.variants.filter(stock_quantity__gt=0)),default=None)
+
+    @property
+    def is_available(self):
+        return any(v.stock_quantity > 0 for v in self.variants.all())
 
 
 class ProductImage(models.Model):
@@ -88,6 +97,18 @@ class ProductVariant(models.Model):
             ),
         ]
 
+    def get_active_discounts(self):
+        now = timezone.now()
+        actives = Discount.objects.filter(start_date__lte=now, end_date__gte=now)
+        return (list(actives.filter(discounted_products=self))+ list(actives.filter(discounted_categories__products=self.product)))
+    @property
+    def best_price(self):
+        prices = [d.apply(self.price) for d in self.get_active_discounts()]
+        return min([self.price] + prices)
+    
+    def has_discount(self):
+        return self.best_price < self.price
+
     def is_last_variant(self):
         return not self.product.variants.exclude(pk=self.pk).exists()
 
@@ -135,6 +156,14 @@ class Discount(models.Model):
     type_discount = models.PositiveSmallIntegerField(choices=Type.choices, default=Type.AMOUNT)
     discounted_products = models.ManyToManyField(ProductVariant, related_name='discounts', blank=True)
     discounted_categories = models.ManyToManyField(Category, related_name='discounts', blank=True)
+
+    def apply(self, price):
+        """Renvoie le prix après application de cette remise (jamais négatif)."""
+        if self.type_discount == self.Type.PERCENTAGE:
+            result = price * (Decimal("100") - self.amount) / Decimal("100")
+        else:
+            result = price - self.amount
+        return max(result, Decimal("0")).quantize(Decimal("0.01"))
 
     def __str__(self):
         return self.name
