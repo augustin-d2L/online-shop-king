@@ -34,14 +34,14 @@ class ProductVariantAdmin(admin.ModelAdmin):
     #=== page de modification ===
     fieldsets = [
         ("Produit parent", {"fields": ["product"]}),
-        ("Informations technique", {"fields": ["sku", ("price", "stock_quantity",), "attributes"]}),
+        ("Informations technique", {"fields": ["sku", ("price", "stock_quantity",)]}),
         ("Images", {"fields": ["images"]})
     ]
 
     #=== page d'ajout ===
     add_fieldsets = [
         ("Produit parent", {"fields": ["product"]}),
-        ("Informations technique", {"fields": ["sku", ("price", "stock_quantity",), "attributes"]}),
+        ("Informations technique", {"fields": ["sku", ("price", "stock_quantity",)]}),
         ("Images", {"fields": ["images"]})
     ]
 
