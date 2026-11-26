@@ -77,13 +77,13 @@ class DiscountAdmin(admin.ModelAdmin):
                 (
                     (
                         reverse("admin:shopKingApp_product_change", args=[p.pk]),
-                        p.name,
+                        p.sku,
                     )
                     for p in products
                 )
             )
 
-            header = format_html("<p>{} produit(s) liée(s) :</p>", products.count())
+            header = format_html("<p>{} variante(s) produit(s) liée(s) :</p>", products.count())
 
             return format_html("{}{}", header, products_link)
 

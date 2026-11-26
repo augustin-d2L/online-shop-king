@@ -2,8 +2,8 @@ from django.shortcuts import render
 from django.views.generic import ListView, DetailView
 from django.views.generic.base import View
 from django.utils import timezone
-from shopKingApp.models import Category, ProductVariant, Product, Discount
-from django.db.models import Count
+from shopKingApp.models import Category, ProductVariant, Product, Discount, AttributeValue
+from django.db.models import Count, Prefetch
 
 class IndexView(View):
     template_name = "shopKingApp/index.html"
@@ -35,4 +35,27 @@ class ProductView(DetailView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
+        product = self.object
+
+        values_of_this_product = AttributeValue.objects.filter(
+            variants__product=product
+        ).distinct()
+        context["attributes"] = product.attributes.prefetch_related(
+            Prefetch("values", queryset=values_of_this_product, to_attr="available_values")
+        )
+
+        variants = product.variants.prefetch_related("attribute_values")
+        context["variants_data"] = [
+            {
+                "id": variant.pk,
+                "price": str(variant.price),
+                "best_price": str(variant.best_price),
+                "stock": variant.stock_quantity,
+                "values": {
+                    str(value.attribute_id): value.pk
+                    for value in variant.attribute_values.all()
+                },
+            }
+            for variant in variants
+        ]
         return context
