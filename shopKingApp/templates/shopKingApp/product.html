@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load static %}
 
 {% block title %}Boutique · Shop King{% endblock %}
 
@@ -22,20 +23,49 @@
             <p class="hero-eyebrow caps">Couronnes · Paris, 1855 (TODO)</p>
             <h1 class="hero-name">{{product.name}}</h1>
             <p class="hero-statement">{{product.description}}</p>
-            <p class="price">4 800 000 $ (TODO)</p>
-            <p class="status is-available">Disponible · une seule pièce, évidemment (TODO)</p>
-            <p class="d-flex flex-wrap align-items-center gap-4 mt-4"><a class="btn-ink" href="panier.html">Ajouter au panier</a><a class="underline caps" href="{% url 'contact' %}">La voir sur place</a></p>
-            <ul class="register mt-5">
-                <h1>TODO affichages attributs + intégrations des variantes</h1>
-              <li><span>Orfèvre</span><span>Alexandre-Gabriel Lemonnier</span></li>
-              <li><span>Matières</span><span>Or, 1 354 diamants, 56 émeraudes</span></li>
-              <li><span>Dimensions</span><span>H. 13 cm, Ø 15 cm</span></li>
-              <li><span>Officiellement</span><span>Musée du Louvre, Paris</span></li>
-              <li><span>Remise</span><span>En main propre, sans reçu</span></li>
-            </ul>
+
+            <form method="post" action="#" id="variant-form">
+              {% csrf_token %}
+
+              <p class="price">
+                <span id="variant-price">{{ product.best_price|default:"—" }} $</span>
+                <s id="variant-old-price" hidden></s>
+              </p>
+              <p id="variant-stock" class="status{% if product.is_available %} is-available{% endif %}">Choisissez vos options.</p>
+
+              <input type="hidden" name="variant_id" id="variant-id">
+              <p class="d-flex flex-wrap align-items-center gap-4 mt-4">
+                <button type="submit" class="btn-ink" id="add-to-cart" disabled>Ajouter au panier</button>
+                <a class="underline caps" href="{% url 'contact' %}">La voir sur place</a>
+              </p>
+
+              <ul class="register mt-5">
+                {% for attribute in attributes %}
+                <li>
+                  <span>{{ attribute.name }}</span>
+                  <span class="option-choices">
+                    {% for value in attribute.available_values %}
+                      <input type="radio"
+                             class="option-input"
+                             id="attr-{{ attribute.pk }}-{{ value.pk }}"
+                             name="attr_{{ attribute.pk }}"
+                             value="{{ value.pk }}"
+                             data-attribute="{{ attribute.pk }}">
+                      <label class="option-pill" for="attr-{{ attribute.pk }}-{{ value.pk }}">{{ value.value }}</label>
+                    {% empty %}
+                      —
+                    {% endfor %}
+                  </span>
+                </li>
+                {% endfor %}
+                <li><span>Remise</span><span>En main propre, sans reçu</span></li>
+              </ul>
+            </form>
           </div>
         </div>
       </div>
     </section>
 
+{{ variants_data|json_script:"variants-data" }}
+<script src="{% static 'js/product_variants.js' %}" defer></script>
 {% endblock %}
