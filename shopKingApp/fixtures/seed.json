@@ -112,7 +112,7 @@
     "model": "shopKingApp.productimage",
     "pk": 1,
     "fields": {
-      "image": "seed/produit-01.png",
+      "image": "seed/produit-01.jpg",
       "order": 0
     }
   },
@@ -183,7 +183,7 @@
     "model": "shopKingApp.productimage",
     "pk": 2,
     "fields": {
-      "image": "seed/produit-02.png",
+      "image": "seed/produit-02.jpg",
       "order": 0
     }
   },
@@ -238,7 +238,7 @@
     "model": "shopKingApp.productimage",
     "pk": 3,
     "fields": {
-      "image": "seed/produit-03.png",
+      "image": "seed/produit-03.jpg",
       "order": 0
     }
   },
@@ -313,7 +313,7 @@
     "model": "shopKingApp.productimage",
     "pk": 4,
     "fields": {
-      "image": "seed/produit-04.png",
+      "image": "seed/produit-04.jpg",
       "order": 0
     }
   },
@@ -348,7 +348,7 @@
     "model": "shopKingApp.productimage",
     "pk": 5,
     "fields": {
-      "image": "seed/produit-05.png",
+      "image": "seed/produit-05.jpg",
       "order": 0
     }
   },
@@ -419,7 +419,7 @@
     "model": "shopKingApp.productimage",
     "pk": 6,
     "fields": {
-      "image": "seed/produit-06.png",
+      "image": "seed/produit-06.jpg",
       "order": 0
     }
   },
@@ -454,7 +454,7 @@
     "model": "shopKingApp.productimage",
     "pk": 7,
     "fields": {
-      "image": "seed/produit-07.png",
+      "image": "seed/produit-07.jpg",
       "order": 0
     }
   },
@@ -529,7 +529,7 @@
     "model": "shopKingApp.productimage",
     "pk": 8,
     "fields": {
-      "image": "seed/produit-08.png",
+      "image": "seed/produit-08.jpg",
       "order": 0
     }
   },
@@ -584,7 +584,7 @@
     "model": "shopKingApp.productimage",
     "pk": 9,
     "fields": {
-      "image": "seed/produit-09.png",
+      "image": "seed/produit-09.jpg",
       "order": 0
     }
   },
@@ -655,7 +655,7 @@
     "model": "shopKingApp.productimage",
     "pk": 10,
     "fields": {
-      "image": "seed/produit-10.png",
+      "image": "seed/produit-10.jpg",
       "order": 0
     }
   },
@@ -710,7 +710,7 @@
     "model": "shopKingApp.productimage",
     "pk": 11,
     "fields": {
-      "image": "seed/produit-11.png",
+      "image": "seed/produit-11.jpg",
       "order": 0
     }
   },
@@ -745,7 +745,7 @@
     "model": "shopKingApp.productimage",
     "pk": 12,
     "fields": {
-      "image": "seed/produit-12.png",
+      "image": "seed/produit-12.jpg",
       "order": 0
     }
   },
@@ -871,7 +871,7 @@
     "model": "shopKingApp.productimage",
     "pk": 13,
     "fields": {
-      "image": "seed/produit-13.png",
+      "image": "seed/produit-13.jpg",
       "order": 0
     }
   },
@@ -1279,7 +1279,7 @@
       "name": "Couronnes",
       "name_fr": "Couronnes",
       "name_en": "Crowns",
-      "image": "seed/categorie-01.png",
+      "image": "seed/categorie-01.jpg",
       "products": [
         1,
         2,
@@ -1298,7 +1298,7 @@
       "name": "Tableaux",
       "name_fr": "Tableaux",
       "name_en": "Paintings",
-      "image": "seed/categorie-02.png",
+      "image": "seed/categorie-02.jpg",
       "products": [
         4,
         5,
@@ -1317,7 +1317,7 @@
       "name": "Joyaux",
       "name_fr": "Joyaux",
       "name_en": "Jewels",
-      "image": "seed/categorie-03.png",
+      "image": "seed/categorie-03.jpg",
       "products": [
         2,
         6,
@@ -1334,7 +1334,7 @@
       "name": "Sceptres",
       "name_fr": "Sceptres",
       "name_en": "Scepters",
-      "image": "seed/categorie-04.png",
+      "image": "seed/categorie-04.jpg",
       "products": [
         9
       ]
@@ -1347,7 +1347,7 @@
       "name": "Trônes",
       "name_fr": "Trônes",
       "name_en": "Thrones",
-      "image": "seed/categorie-05.png",
+      "image": "seed/categorie-05.jpg",
       "products": [
         10,
         11
@@ -1361,7 +1361,7 @@
       "name": "Manteaux royaux",
       "name_fr": "Manteaux royaux",
       "name_en": "Royal cloaks",
-      "image": "seed/categorie-06.png",
+      "image": "seed/categorie-06.jpg",
       "products": [
         12,
         13
