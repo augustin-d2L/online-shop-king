@@ -29,6 +29,10 @@ class ShopView(ListView):
         return context
     
 class ProductView(DetailView):
+    model = Product
+    template_name = "shopKingApp/product.html"
+    context_object_name = "product"
+
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         return context
