@@ -83,7 +83,7 @@ class DiscountAdmin(admin.ModelAdmin):
                 )
             )
 
-            header = format_html("<p>{} produit(s) liée(s) :</p>", products.count())
+            header = format_html("<p>{} variante(s) produit(s) liée(s) :</p>", products.count())
 
             return format_html("{}{}", header, products_link)
 

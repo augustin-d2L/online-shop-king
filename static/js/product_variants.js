@@ -1,0 +1,65 @@
+document.addEventListener("DOMContentLoaded", () => {
+    const dataElement = document.getElementById("variants-data");
+    if (!dataElement) return;
+
+    const variants = JSON.parse(dataElement.textContent);
+    const inputs = [...document.querySelectorAll(".option-input")];
+    const attributeIds = [...new Set(inputs.map((input) => input.dataset.attribute))];
+
+    const priceEl = document.getElementById("variant-price");
+    const oldPriceEl = document.getElementById("variant-old-price");
+    const stockEl = document.getElementById("variant-stock");
+    const variantIdEl = document.getElementById("variant-id");
+    const buttonEl = document.getElementById("add-to-cart");
+
+    function getSelection() {
+        const selection = {};
+        for (const id of attributeIds) {
+            const checked = document.querySelector(`.option-input[data-attribute="${id}"]:checked`);
+            if (checked) selection[id] = Number(checked.value);
+        }
+        return selection;
+    }
+
+    function matches(variant, selection) {
+        return Object.entries(selection).every(([attribute, value]) => variant.values[attribute] === value);
+    }
+
+    function update() {
+        const selection = getSelection();
+
+        for (const input of inputs) {
+            const trial = { ...selection, [input.dataset.attribute]: Number(input.value) };
+            input.disabled = !variants.some((variant) => matches(variant, trial));
+        }
+
+        const allChosen = attributeIds.every((id) => id in selection);
+        const variant = allChosen ? variants.find((v) => matches(v, selection)) : null;
+        stockEl.classList.toggle("is-available", variant.stock > 0);
+
+        if (!variant) {
+            variantIdEl.value = "";
+            buttonEl.disabled = true;
+            stockEl.textContent = "Choisissez vos options.";
+            stockEl.classList.remove("is-available");
+            oldPriceEl.hidden = true;
+            return;
+        }
+
+        variantIdEl.value = variant.id;
+        priceEl.textContent = `${variant.best_price} $`;
+        oldPriceEl.hidden = variant.best_price === variant.price;
+        oldPriceEl.textContent = `${variant.price} $`;
+
+        if (variant.stock > 0) {
+            stockEl.textContent = `En stock (${variant.stock})`;
+            buttonEl.disabled = false;
+        } else {
+            stockEl.textContent = "Rupture de stock";
+            buttonEl.disabled = true;
+        }
+    }
+
+    inputs.forEach((input) => input.addEventListener("change", update));
+    update();
+});
