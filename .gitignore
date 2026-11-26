@@ -140,3 +140,5 @@ cython_debug/
 #AI
 .claude/
 .vscode/
+
+backup.json
