@@ -20,6 +20,12 @@ class Product(models.Model):
         ordering = ['name']
 
     @property
+    def has_discount(self):
+        return any(v.has_discount() for v in self.variants.filter(stock_quantity__gt=0))
+    @property
+    def original_price(self):
+        return min((v.price for v in self.variants.filter(stock_quantity__gt=0)), default=None)
+    @property
     def best_price(self):
         return min((v.best_price for v in self.variants.filter(stock_quantity__gt=0)),default=None)
 

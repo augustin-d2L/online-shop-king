@@ -77,7 +77,7 @@ class DiscountAdmin(admin.ModelAdmin):
                 (
                     (
                         reverse("admin:shopKingApp_product_change", args=[p.pk]),
-                        p.name,
+                        p.sku,
                     )
                     for p in products
                 )

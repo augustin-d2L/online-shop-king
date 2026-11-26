@@ -3,51 +3,83 @@
 {% block title %}Boutique · Shop King{% endblock %}
 
 {% block content %}
-<section class="section"><div class="container">
-	<div class="section-heading">
-		<div class="section-heading-spine">
-			<p class="section-heading-eyebrow">Catalogue</p>
+<section class="section">
+	<div class="container">
+		<div class="section-heading">
+			<div class="section-heading-spine">
+				<p class="section-heading-eyebrow">Catalogue</p>
+			</div>
+			<div>
+				<h1>Nos catégories</h1>
+				<span>Découvrez l'ensemble de nos produits actuellement disponibles. Vous souhaitez un article
+					non-disponible, contactez-nous, notre équipe se chargera de cette mission </span>
+			</div>
 		</div>
-		<div>
-			<h1>Nos catégories</h1>
-		</div>
-	</div>
-	<nav class="filters caps" aria-label="Filtrer">
-		<a class="{% if not current_filter %}is-active{% endif %}"
-			href="?{% if current_sort %}sort={{ current_sort }}{% endif %}">Toutes ({{ total_products }})</a>
-		{% for category in categories %}
-		{% if category.product_count > 0 %}
-		<a class="{% if current_filter == category.pk|stringformat:'s' %}is-active{% endif %}"
-			href="?filter={{ category.pk }}{% if current_sort %}&sort={{ current_sort }}{% endif %}">
-			{{ category.name }} ({{ category.product_count }})
-		</a>
-		{% else %}
-
-		{% endif %}
-		{% empty %}
-		<span class="filters-empty">Aucune catégorie pour le moment.</span>
-		{% endfor %}
-
-		<a class="ms-auto"
-			href="?{% if current_filter %}filter={{ current_filter }}&{% endif %}sort={% if current_sort == 'price_desc' %}price_asc{% else %}price_desc{% endif %}">
-			Trier : prix {% if current_sort == 'price_desc' %}↓{% else %}↑{% endif %}
-		</a>
-	</nav>
-	<div class="row g-3 g-md-4 gy-5">
-		{% for product in products %}
-		<article class="col-6 col-md-4 col-lg-3">
-			<a class="card-piece" href="{% url 'product' pk=product.pk %}">
-				<div class="frame">
-					<img src="{{product.display_image.image.url}}" alt="{{product.name}}" loading="lazy">
-				</div>
-				<p class="piece-title">{{product.name}}</p>
-				<p class="piece-meta">{{product.description}}</p>
-				<p class="card-foot"><b>{{product.best_price}} $</b><span class="status is-available">{% if product.is_available %}En stock{% else %}Rupture{% endif %}</span></p>
+		<form class="search-bar" method="get" role="search" aria-label="Rechercher un produit">
+			<label class="visually-hidden" for="q">Rechercher un produit</label>
+			<input type="search" id="q" name="q" value="{{ current_q }}" placeholder="Rechercher un produit par nom…"
+				autocomplete="off">
+			{% if current_filter %}<input type="hidden" name="filter" value="{{ current_filter }}">{% endif %}
+			{% if current_sort %}<input type="hidden" name="sort" value="{{ current_sort }}">{% endif %}
+			<button type="submit">Rechercher</button>
+			{% if current_q %}
+			<a
+				href="?{% if current_filter %}filter={{ current_filter }}{% endif %}{% if current_filter and current_sort %}&{% endif %}{% if current_sort %}sort={{ current_sort }}{% endif %}">Effacer</a>
+			{% endif %}
+		</form>
+		<nav class="filters caps" aria-label="Filtrer">
+			<a class="{% if not current_filter %}is-active{% endif %}"
+			   href="?{% if current_sort %}sort={{ current_sort }}{% endif %}{% if current_q %}&q={{ current_q }}{% endif %}">Toutes ({{ total_products }})</a>
+		  
+			{% if promo_count > 0 %}
+			<a class="{% if current_filter == 'promo' %}is-active{% endif %}"
+			   href="?filter=promo{% if current_sort %}&sort={{ current_sort }}{% endif %}{% if current_q %}&q={{ current_q }}{% endif %}">
+			  Promotions ({{ promo_count }})
 			</a>
-		</article>
-		{% empty %}
-		<span class="filters-empty">Aucun produit pour cette sélection.</span>
-		{% endfor %}
-	</div>
+			{% endif %}
+		  
+			{% for category in categories %}
+			  {% if category.product_count > 0 %}
+			  <a class="{% if current_filter == category.pk|stringformat:'s' %}is-active{% endif %}"
+				 href="?filter={{ category.pk }}{% if current_sort %}&sort={{ current_sort }}{% endif %}{% if current_q %}&q={{ current_q }}{% endif %}">
+				{{ category.name }} ({{ category.product_count }})
+			  </a>
+			  {% endif %}
+			{% empty %}
+			  <span class="filters-empty">Aucune catégorie pour le moment.</span>
+			{% endfor %}
+		  
+			<a class="ms-auto"
+			   href="?{% if current_filter %}filter={{ current_filter }}&{% endif %}sort={% if current_sort == 'price_desc' %}price_asc{% else %}price_desc{% endif %}{% if current_q %}&q={{ current_q|urlencode }}{% endif %}">
+			  Trier : prix {% if current_sort == 'price_desc' %}↓{% else %}↑{% endif %}
+			</a>
+		  </nav>
+		<div class="row g-3 g-md-4 gy-5">
+			{% for product in products %}
+			<article class="col-6 col-md-4 col-lg-3">
+				<a class="card-piece" href="{% url 'product' pk=product.pk %}">
+					<div class="frame">
+						<img src="{{product.display_image.image.url}}" alt="{{product.name}}" loading="lazy">
+					</div>
+					<p class="piece-title">{{product.name}}</p>
+					<p class="piece-meta">{{product.description}}</p>
+					<p class="card-foot">
+						<span>
+						  {% if product.best_price %}
+							<b>{{ product.best_price|floatformat:"2g" }} $</b>
+							{% if product.has_discount %}
+							  <s class="price-old">{{ product.original_price|floatformat:"2g" }} $</s>
+							{% endif %}
+						  {% else %}
+							<b>Rupture de stock</b>
+						  {% endif %}
+						</span>
+					  </p>
+				</a>
+			</article>
+			{% empty %}
+			<span class="filters-empty">Aucun produit pour cette sélection.</span>
+			{% endfor %}
+		</div>
 </section>
 {% endblock %}
