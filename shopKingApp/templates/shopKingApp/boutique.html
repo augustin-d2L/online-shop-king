@@ -23,13 +23,11 @@
 			{% if current_sort %}<input type="hidden" name="sort" value="{{ current_sort }}">{% endif %}
 			<button type="submit">Rechercher</button>
 			{% if current_q %}
-			<a
-				href="?{% if current_filter %}filter={{ current_filter }}{% endif %}{% if current_filter and current_sort %}&{% endif %}{% if current_sort %}sort={{ current_sort }}{% endif %}">Effacer</a>
+			<a href="?{% if current_filter %}filter={{ current_filter }}{% endif %}{% if current_filter and current_sort %}&{% endif %}{% if current_sort %}sort={{ current_sort }}{% endif %}">Effacer</a>
 			{% endif %}
 		</form>
 		<nav class="filters caps" aria-label="Filtrer">
-			<a class="{% if not current_filter %}is-active{% endif %}"
-			   href="?{% if current_sort %}sort={{ current_sort }}{% endif %}{% if current_q %}&q={{ current_q }}{% endif %}">Toutes ({{ total_products }})</a>
+			<a class="{% if not current_filter %}is-active{% endif %}" href="?{% if current_sort %}sort={{ current_sort }}{% endif %}{% if current_q %}&q={{ current_q }}{% endif %}">Toutes ({{ total_products }})</a>
 		  
 			{% if promo_count > 0 %}
 			<a class="{% if current_filter == 'promo' %}is-active{% endif %}"
@@ -40,8 +38,7 @@
 		  
 			{% for category in categories %}
 			  {% if category.product_count > 0 %}
-			  <a class="{% if current_filter == category.pk|stringformat:'s' %}is-active{% endif %}"
-				 href="?filter={{ category.pk }}{% if current_sort %}&sort={{ current_sort }}{% endif %}{% if current_q %}&q={{ current_q }}{% endif %}">
+			  <a class="{% if current_filter == category.pk|stringformat:'s' %}is-active{% endif %}" href="?filter={{ category.pk }}{% if current_sort %}&sort={{ current_sort }}{% endif %}{% if current_q %}&q={{ current_q }}{% endif %}">
 				{{ category.name }} ({{ category.product_count }})
 			  </a>
 			  {% endif %}
@@ -49,8 +46,7 @@
 			  <span class="filters-empty">Aucune catégorie pour le moment.</span>
 			{% endfor %}
 		  
-			<a class="ms-auto"
-			   href="?{% if current_filter %}filter={{ current_filter }}&{% endif %}sort={% if current_sort == 'price_desc' %}price_asc{% else %}price_desc{% endif %}{% if current_q %}&q={{ current_q|urlencode }}{% endif %}">
+			<a class="ms-auto" href="?{% if current_filter %}filter={{ current_filter }}&{% endif %}sort={% if current_sort == 'price_desc' %}price_asc{% else %}price_desc{% endif %}{% if current_q %}&q={{ current_q|urlencode }}{% endif %}">
 			  Trier : prix {% if current_sort == 'price_desc' %}↓{% else %}↑{% endif %}
 			</a>
 		  </nav>
