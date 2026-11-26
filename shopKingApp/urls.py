@@ -6,6 +6,6 @@ urlpatterns = [
     path('', IndexView.as_view(), name="index"),
     path('shop/', ShopView.as_view(), name="shop"),
     path('panier/', TemplateView.as_view(template_name="shopKingApp/panier.html"), name="cart"),
-    path('product/<int:pk>/', ProductView.as_view(), name="product"),
     path('contact/', ContactView.as_view(), name="contact"),
+    path('product/<int:pk>/', ProductView.as_view(template_name="shopKingApp/product.html"), name="product"),
 ]

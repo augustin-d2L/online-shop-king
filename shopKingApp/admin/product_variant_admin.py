@@ -1,6 +1,7 @@
 from typing import Any
 from django import forms
 from django.contrib import admin
+from django.contrib.admin.utils import flatten_fieldsets
 from django.db.models.query import QuerySet
 from django.utils.html import format_html_join, format_html
 from django.utils.safestring import mark_safe
@@ -8,6 +9,7 @@ from django.urls import reverse
 
 from ..models import ProductVariant, ProductImage
 
+ATTRIBUTE_PREFIX = "attr_"
 
 class InStockFilter(admin.SimpleListFilter):
     title = "disponibilité"
@@ -63,6 +65,32 @@ class ProductVariantAdminForm(forms.ModelForm):
     class Media:
         css = {"all": ["css/admin_variant_images.css"]}
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.attribute_field_names = []
+
+        # Les attributs viennent du produit parent : il faut donc une variante déjà enregistrée
+        if not self.instance.pk:
+            return
+
+        for attribute in self.instance.product.attributes.all():
+            name = f"{ATTRIBUTE_PREFIX}{attribute.pk}"
+            self.fields[name] = forms.ModelChoiceField(
+                queryset=attribute.values.all(),
+                label=attribute.name,
+                required=False,
+                empty_label="— Aucune —",
+                initial=self.instance.get_value_for(attribute),
+            )
+            self.attribute_field_names.append(name)
+
+    def selected_attribute_values(self):
+        return [
+            self.cleaned_data[name]
+            for name in self.attribute_field_names
+            if self.cleaned_data.get(name)
+        ]
+
 
 @admin.register(ProductVariant)
 class ProductVariantAdmin(admin.ModelAdmin):
@@ -77,19 +105,32 @@ class ProductVariantAdmin(admin.ModelAdmin):
     def is_in_stock(self, obj):
         return obj.stock_quantity > 0
 
-    #=== page de modification ===
-    fieldsets = [
-        ("Produit parent", {"fields": ["product"]}),
-        ("Informations technique", {"fields": ["sku", ("price", "stock_quantity",)]}),
-        ("Images", {"fields": ["images", "new_images"]})
-    ]
+    #=== Pages d'ajout et de modification ===
+    def get_fieldsets(self, request, obj=None):
+        fieldsets = [
+            ("Produit parent", {"fields": ["product"]}),
+            ("Informations techniques", {"fields": ["sku", ("price", "stock_quantity")]}),
+        ]
 
-    #=== page d'ajout ===
-    add_fieldsets = [
-        ("Produit parent", {"fields": ["product"]}),
-        ("Informations technique", {"fields": ["sku", ("price", "stock_quantity",)]}),
-        ("Images", {"fields": ["images", "new_images"]})
-    ]
+        if obj is None:
+            fieldsets.append(("Attributs", {
+                "fields": [],
+                "description": "Enregistrez la variante pour choisir ses valeurs d'attributs.",
+            }))
+        else:
+            attribute_fields = [f"{ATTRIBUTE_PREFIX}{a.pk}" for a in obj.product.attributes.all()]
+            fieldsets.append(("Attributs", {
+                "fields": attribute_fields,
+                "description": "" if attribute_fields else "Le produit parent n'a aucun attribut.",
+            }))
+
+        fieldsets.append(("Images", {"fields": ["images", "new_images"]}))
+        return fieldsets
+
+    def get_form(self, request, obj=None, **kwargs):
+        fields = flatten_fieldsets(self.get_fieldsets(request, obj))
+        kwargs["fields"] = [f for f in fields if not f.startswith(ATTRIBUTE_PREFIX)]
+        return super().get_form(request, obj, **kwargs)
 
     #=== - ===
     def formfield_for_manytomany(self, db_field, request, **kwargs):
@@ -105,22 +146,15 @@ class ProductVariantAdmin(admin.ModelAdmin):
         return formfield
 
     def save_related(self, request, form, formsets, change):
-        super().save_related(request, form, formsets, change)  
+        super().save_related(request, form, formsets, change)
+
+        if change:
+            form.instance.attribute_values.set(form.selected_attribute_values())
+
         new_files = form.cleaned_data.get("new_images", [])
         if new_files:
             images = [ProductImage.objects.create(image=file) for file in new_files]
             form.instance.images.add(*images)
-
-    #=== choix entre ajout et modification
-    def get_fieldsets(self, request, obj=None):
-        if obj is None:
-            return self.add_fieldsets
-        return super().get_fieldsets(request, obj)
-
-    def get_readonly_fields(self, request, obj=None):
-        if obj is None:
-            return []
-        return super().get_readonly_fields(request, obj)
     
     #=== fonctions pour la suppression ===
     def has_delete_permission(self, request, obj=None):
