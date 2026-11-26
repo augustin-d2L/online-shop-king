@@ -8,5 +8,5 @@ urlpatterns = [
     path('shop/', ShopView.as_view(), name="shop"),
     path('contact/', TemplateView.as_view(template_name="shopKingApp/contact.html"), name="contact"),
     path('panier/', TemplateView.as_view(template_name="shopKingApp/panier.html"), name="cart"),
-    path('product/<int:pk>/', ProductView.as_view(), name="product"),
+    path('product/<int:pk>/', ProductView.as_view(template_name="shopKingApp/product.html"), name="product"),
 ]
