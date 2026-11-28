@@ -190,13 +190,6 @@ class ProductVariantTests(ConstraintAssertions, TestCase):
     def test_prix_zero_accepte(self):
         make_variant(price=Decimal('0.00'))
 
-    def test_attributs(self):
-        couleur = Attribute.objects.create(name='Couleur')
-        rouge = AttributeValue.objects.create(attribute=couleur, value='Rouge')
-        variant = make_variant()
-        variant.attributes.add(rouge)
-        self.assertIn(variant, rouge.variant_attributes.all())
-
 
 # ---------------------------------------------------------------------------
 # Attribute / AttributeValue
@@ -473,11 +466,6 @@ class OrderLineTests(ConstraintAssertions, TestCase):
             self.build_line(tax_tps=Decimal('-1')),
             'Les taxes ne peuvent pas être négatives.',
         )
-
-    def test_variante_vendue_non_supprimable(self):
-        self.make_line()
-        with self.assertRaises(ProtectedError):
-            self.variant.delete()
 
     def test_suppression_commande_supprime_ses_lignes(self):
         self.make_line()

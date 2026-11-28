@@ -3,6 +3,7 @@ from django.db.models import F, Q
 from django.core.exceptions import ValidationError
 from decimal import Decimal
 from django.utils import timezone
+from simple_history.models import HistoricalRecords
 
 class Product(models.Model):
     name = models.CharField(max_length=100)
@@ -37,6 +38,7 @@ class Product(models.Model):
 class ProductImage(models.Model):
     image = models.ImageField(upload_to='product_images/')
     order = models.PositiveIntegerField(default=0)
+    history = HistoricalRecords()
 
     def __str__(self):
         return f"Image {self.pk} ({self.image.name})"
@@ -49,6 +51,7 @@ class ProductImage(models.Model):
 
 class Attribute(models.Model):
     name = models.CharField(max_length=100, unique=True)
+    history = HistoricalRecords()
 
     def __str__(self):
         return self.name
@@ -62,6 +65,7 @@ class Attribute(models.Model):
 class AttributeValue(models.Model):
     value = models.CharField(max_length=100)
     attribute = models.ForeignKey(Attribute, on_delete=models.CASCADE, related_name='values')
+    history = HistoricalRecords()
 
     def __str__(self):
         return f"{self.attribute.name} : {self.value}"
@@ -87,6 +91,7 @@ class ProductVariant(models.Model):
     product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name='variants')
     images = models.ManyToManyField(ProductImage, related_name='variants', blank=True)
     attribute_values = models.ManyToManyField(AttributeValue, related_name='variants', blank=True)
+    history = HistoricalRecords()
 
     def __str__(self):
         return f"{self.product.name} - {self.sku}"
@@ -162,7 +167,8 @@ class Discount(models.Model):
     type_discount = models.PositiveSmallIntegerField(choices=Type.choices, default=Type.AMOUNT)
     discounted_products = models.ManyToManyField(ProductVariant, related_name='discounts', blank=True)
     discounted_categories = models.ManyToManyField(Category, related_name='discounts', blank=True)
-
+    history = HistoricalRecords()
+    
     def apply(self, price):
         """Renvoie le prix après application de cette remise (jamais négatif)."""
         if self.type_discount == self.Type.PERCENTAGE:
@@ -205,6 +211,7 @@ class OrderLine(models.Model):
     price_with_discount = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
     tax_tps = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
     tax_tvq = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
+    history = HistoricalRecords()
 
     def __str__(self):
         return f"OrderLine {self.id} - Order {self.order_id} - Product Variant {self.product_variant.sku}"
@@ -257,6 +264,7 @@ class Order(models.Model):
     total_amount = models.DecimalField(max_digits=10, decimal_places=2)
     status = models.PositiveSmallIntegerField(choices=Status.choices, default=Status.CART)
     client = models.ForeignKey('Client', on_delete=models.PROTECT, related_name='orders')
+    history = HistoricalRecords()
 
     def __str__(self):
         return f"Order {self.id} - {self.client.name} - {self.get_status_display()}"
@@ -308,6 +316,7 @@ class Client(models.Model):
     street = models.CharField(max_length=200)
     street_number = models.CharField(max_length=10)
     postal_code = models.CharField(max_length=20)
+    history = HistoricalRecords()
 
     def __str__(self):
         return self.name
@@ -321,7 +330,8 @@ class Client(models.Model):
 class Config(models.Model):
     key = models.CharField(max_length=100, unique=True)
     value = models.TextField()
-
+    history = HistoricalRecords()
+    
     def __str__(self):
         return self.key
 
