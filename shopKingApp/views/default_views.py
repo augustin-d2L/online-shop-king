@@ -46,6 +46,12 @@ class ShopView(ListView):
         context["current_q"] = self.request.GET.get("q", "").strip()
         context["current_sort"] = self.request.GET.get("sort", "")
         context["promo_count"] = Product.objects.filter(pk__in=promo_products()).count()
+
+        params = self.request.GET.copy()
+        params.pop("page", None)
+        context["query_params"] = params.urlencode()
+        page = context["page_obj"]
+        context["page_range"] = page.paginator.get_elided_page_range(page.number, on_each_side=2, on_ends=1)
         return context
     
 class ProductView(DetailView):

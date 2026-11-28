@@ -77,5 +77,22 @@
 			<span class="filters-empty">Aucun produit pour cette sélection.</span>
 			{% endfor %}
 		</div>
+
+		{% if is_paginated %}
+		<nav class="pagination-bar caps" aria-label="Pagination">
+			<span class="pagination-pages">
+				{% for num in page_range %}
+				{% if num == page_obj.paginator.ELLIPSIS %}
+				<span class="pagination-ellipsis">{{ num }}</span>
+				{% elif num == page_obj.number %}
+				<span class="is-active" aria-current="page">{{ num }}</span>
+				{% else %}
+				<a href="?{% if query_params %}{{ query_params }}&amp;{% endif %}page={{ num }}">{{ num }}</a>
+				{% endif %}
+				{% endfor %}
+			</span>
+		</nav>
+		{% endif %}
+	</div>
 </section>
 {% endblock %}
