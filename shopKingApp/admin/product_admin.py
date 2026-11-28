@@ -1,6 +1,5 @@
 from django.contrib import admin
 from django.utils.html import format_html
-from django.utils.translation import gettext_lazy as _
 from ..models import Product, ProductVariant, Category, ProductImage
 from ..admin_forms import ProductAdminForm
 
@@ -38,11 +37,11 @@ class ProductAdmin(admin.ModelAdmin):
     readonly_fields = ['image_preview']
     inlines = [ProductVariantInline, CategoryInline]
 
-    @admin.display(description=_("Image"))
+    @admin.display(description="Image")
     def image_thumbnail(self, obj):
         return thumbnail(obj.display_image, 60)
 
-    @admin.display(description=_("Image actuelle"))
+    @admin.display(description="Image actuelle")
     def image_preview(self, obj):
         return thumbnail(obj.display_image, 250)
 
@@ -75,10 +74,10 @@ class ProductImageAdmin(admin.ModelAdmin):
     list_display = ['image_thumbnail', '__str__', 'order']
     readonly_fields = ['image_preview']
 
-    @admin.display(description=_("Image"))
+    @admin.display(description="Image")
     def image_thumbnail(self, obj):
         return thumbnail(obj, 60)
 
-    @admin.display(description=_("Image actuelle"))
+    @admin.display(description="Image actuelle")
     def image_preview(self, obj):
         return thumbnail(obj, 250)

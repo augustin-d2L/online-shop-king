@@ -30,7 +30,6 @@ ALLOWED_HOSTS = []
 # Application definition
 
 INSTALLED_APPS = [
-    'modeltranslation',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -44,7 +43,6 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.contrib.sessions.middleware.SessionMiddleware',
-    'django.middleware.locale.LocaleMiddleware',
     'django.middleware.security.SecurityMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -124,21 +122,7 @@ AUTH_PASSWORD_VALIDATORS = [
 
 # Internationalization
 # https://docs.djangoproject.com/en/4.2/topics/i18n/
-TIME_ZONE = 'America/Montreal'
-
-from django.utils.translation import gettext_lazy as gettext
-LANGUAGE_CODE = 'fr'
-USE_I18N = True
-
-LANGUAGES = (
-    ('fr', gettext('French')),
-    ('en', gettext('English')),
-)
-MODELTRANSLATION_DEFAULT_LANGUAGE = 'fr'
-MODELTRANSLATION_LANGUAGES = ('fr', 'en')
-MODELTRANSLATION_FALLBACK_LANGUAGES = ('fr', 'en')
-
-LOCALE_PATHS = [BASE_DIR / 'locale']
+LANGUAGE_CODE = 'fr-ca'
 TIME_ZONE = 'America/Montreal'
 
 USE_I18N = True

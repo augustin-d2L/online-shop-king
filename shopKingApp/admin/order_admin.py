@@ -1,7 +1,6 @@
 from django.contrib import admin
 from django.urls import reverse
 from django.utils.html import format_html, format_html_join
-from django.utils.translation import get_language, gettext_lazy as _
 from django.db.models import Count
 
 from ..models import Order, OrderLine
@@ -26,7 +25,7 @@ class OrderLineAdmin(admin.ModelAdmin):
     search_fields = ('order__id', 'product_variant__sku')
     list_select_related = ('order', 'product_variant')
 
-    @admin.display(description=_("Total ligne"))
+    @admin.display(description="Total ligne")
     def line_total(self, obj):
         return compute_line_total(obj)
 

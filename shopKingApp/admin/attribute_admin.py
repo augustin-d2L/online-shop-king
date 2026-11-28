@@ -2,7 +2,6 @@ from django.contrib import admin
 from django.db.models import Count
 from django.urls import reverse
 from django.utils.html import format_html
-from django.utils.translation import gettext_lazy as _
 
 from ..models import Attribute, AttributeValue
 
@@ -21,13 +20,13 @@ class AttributeAdmin(admin.ModelAdmin):
     def get_queryset(self, request):
         return super().get_queryset(request).annotate(_values_count=Count('values'))
 
-    @admin.display(description=_("Valeurs"), ordering='_values_count')
+    @admin.display(description="Valeurs", ordering='_values_count')
     def view_values_link(self, obj):
         count = obj._values_count
         if not count:
-            return _("aucune valeur liée")
+            return "aucune valeur liée"
         url = (reverse('admin:shopKingApp_attributevalue_changelist') + f'?attribute__id__exact={obj.pk}')
-        return format_html('<a href="{}">{} ({})</a>', url, _("Voir les valeurs"), count)
+        return format_html('<a href="{}">{} ({})</a>', url, "Voir les valeurs", count)
 
 
 @admin.register(AttributeValue)

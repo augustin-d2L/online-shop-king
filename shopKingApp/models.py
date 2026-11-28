@@ -11,6 +11,7 @@ class Product(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     display_image = models.ForeignKey('ProductImage', on_delete=models.SET_NULL, null=True, blank=True, related_name='displayed_product')
     attributes = models.ManyToManyField('Attribute', related_name='products', blank=True)
+    history = HistoricalRecords()
 
     def __str__(self):
         return self.name
@@ -145,6 +146,7 @@ class Category(models.Model):
     name = models.CharField(max_length=100)
     image = models.ImageField(upload_to='category_images/', null=True, blank=True)
     products = models.ManyToManyField(Product, related_name='categories', blank=True)
+    history = HistoricalRecords()
 
     def __str__(self):
         return self.name
