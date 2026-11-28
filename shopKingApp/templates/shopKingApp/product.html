@@ -10,14 +10,30 @@
         <div class="row g-4 g-lg-5">
           <div class="col-12 col-lg-7">
             <figure class="scaled" style="height: 52svh">
-              <div class="scaled-art" style="--ratio: 1468 / 1398"><img src="{{product.display_image.image.url}}"></div>
+              <div class="scaled-art" style="--ratio: 1468 / 1398"><img id="main-image" src="{{product.display_image.image.url}}"></div>
             </figure>
-            <div class="row g-3 thumbs mt-2">
-                <h2>TODO affichages de toutes les images</h2>
-              <div class="col-4"><div class="detail-frame"><img style="--pos: 50% 62%; --zoom: 3" src="https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/1-Crown_of_Empress_Eug%C3%A9nieDSC_0247blacken.jpg/960px-1-Crown_of_Empress_Eug%C3%A9nieDSC_0247blacken.jpg" alt="" loading="lazy"></div></div>
-              <div class="col-4"><div class="detail-frame"><img style="--pos: 50% 15%; --zoom: 3" src="https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/1-Crown_of_Empress_Eug%C3%A9nieDSC_0247blacken.jpg/960px-1-Crown_of_Empress_Eug%C3%A9nieDSC_0247blacken.jpg" alt="" loading="lazy"></div></div>
-              <div class="col-4"><div class="detail-frame"><img style="--pos: 20% 70%; --zoom: 3" src="https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/1-Crown_of_Empress_Eug%C3%A9nieDSC_0247blacken.jpg/960px-1-Crown_of_Empress_Eug%C3%A9nieDSC_0247blacken.jpg" alt="" loading="lazy"></div></div>
+            {% if product_images %}
+            <div class="gallery mt-3" data-gallery>
+              {% if product_images|length > 3 %}
+              <button type="button" class="gallery-nav gallery-prev" data-gallery-prev aria-label="Images précédentes">←</button>
+              {% endif %}
+
+              <div class="gallery-track" data-gallery-track>
+                {% for image in product_images %}
+                <button type="button"
+                        class="gallery-thumb{% if forloop.first %} is-active{% endif %}"
+                        data-src="{{ image.image.url }}"
+                        aria-label="Afficher l'image {{ forloop.counter }}">
+                  <img src="{{ image.image.url }}" alt="" loading="lazy">
+                </button>
+                {% endfor %}
+              </div>
+
+              {% if product_images|length > 3 %}
+              <button type="button" class="gallery-nav gallery-next" data-gallery-next aria-label="Images suivantes">→</button>
+              {% endif %}
             </div>
+            {% endif %}
           </div>
           <div class="col-12 col-lg-5">
             <p class="hero-eyebrow caps">Couronnes · Paris, 1855 (TODO)</p>
@@ -28,7 +44,7 @@
               {% csrf_token %}
 
               <p class="price">
-                <span id="variant-price">{{ product.best_price|default:"—" }} $</span>
+                <span id="variant-price">{{ product.best_price|floatformat:"2g"|default:"—" }} $</span>
                 <s id="variant-old-price" hidden></s>
               </p>
               <p id="variant-stock" class="status{% if product.is_available %} is-available{% endif %}">Choisissez vos options.</p>
@@ -68,4 +84,5 @@
 
 {{ variants_data|json_script:"variants-data" }}
 <script src="{% static 'js/product_variants.js' %}" defer></script>
+<script src="{% static 'js/product_images.js' %}" defer></script>
 {% endblock %}

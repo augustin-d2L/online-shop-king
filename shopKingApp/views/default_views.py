@@ -2,7 +2,8 @@ from django.shortcuts import render
 from django.views.generic import ListView, DetailView
 from django.views.generic.base import View
 from django.utils import timezone
-from shopKingApp.models import Category, ProductVariant, Product, Discount, AttributeValue
+from django.utils.formats import number_format
+from shopKingApp.models import Category, ProductVariant, Product, Discount, AttributeValue, ProductImage
 from django.db.models import Count, Prefetch, Min, Q
 
 class IndexView(View):
@@ -69,6 +70,8 @@ class ProductView(DetailView):
                 "id": variant.pk,
                 "price": str(variant.price),
                 "best_price": str(variant.best_price),
+                "price_display": number_format(variant.price, decimal_pos=2, force_grouping=True),
+                "best_price_display": number_format(variant.best_price, decimal_pos=2, force_grouping=True),
                 "stock": variant.stock_quantity,
                 "values": {
                     str(value.attribute_id): value.pk
@@ -77,4 +80,14 @@ class ProductView(DetailView):
             }
             for variant in variants
         ]
+
+        images = list(
+            ProductImage.objects.filter(
+                Q(variants__product=product) | Q(pk=product.display_image_id)
+            ).distinct().order_by("order", "pk")
+        )
+        if product.display_image_id:
+            images.sort(key=lambda image: image.pk != product.display_image_id)
+        context["product_images"] = images
+
         return context

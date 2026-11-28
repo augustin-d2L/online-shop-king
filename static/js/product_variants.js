@@ -33,9 +33,8 @@ document.addEventListener("DOMContentLoaded", () => {
             input.disabled = !variants.some((variant) => matches(variant, trial));
         }
 
-        const allChosen = attributeIds.every((id) => id in selection);
+                const allChosen = attributeIds.every((id) => id in selection);
         const variant = allChosen ? variants.find((v) => matches(v, selection)) : null;
-        stockEl.classList.toggle("is-available", variant.stock > 0);
 
         if (!variant) {
             variantIdEl.value = "";
@@ -47,9 +46,10 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         variantIdEl.value = variant.id;
-        priceEl.textContent = `${variant.best_price} $`;
+        priceEl.textContent = `${variant.best_price_display} $`;
         oldPriceEl.hidden = variant.best_price === variant.price;
-        oldPriceEl.textContent = `${variant.price} $`;
+        oldPriceEl.textContent = `${variant.price_display} $`;
+        stockEl.classList.toggle("is-available", variant.stock > 0);
 
         if (variant.stock > 0) {
             stockEl.textContent = `En stock (${variant.stock})`;
