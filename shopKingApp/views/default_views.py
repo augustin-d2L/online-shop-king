@@ -1,9 +1,9 @@
 from django.shortcuts import render
-from django.views.generic import ListView, DetailView
+from django.views.generic import ListView, DetailView, TemplateView
 from django.views.generic.base import View
 from django.utils import timezone
 from django.utils.formats import number_format
-from shopKingApp.models import Category, ProductVariant, Product, Discount, AttributeValue, ProductImage
+from shopKingApp.models import Category, Product, Discount, AttributeValue, ProductImage
 from django.db.models import Count, Prefetch, Min, Q
 
 class IndexView(View):
@@ -90,4 +90,14 @@ class ProductView(DetailView):
             images.sort(key=lambda image: image.pk != product.display_image_id)
         context["product_images"] = images
 
+        return context
+
+
+class AboutView(TemplateView):
+    template_name = "shopKingApp/about.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["product_count"] = Product.objects.count()
+        context["category_count"] = Category.objects.count()
         return context

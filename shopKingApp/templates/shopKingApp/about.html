@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+
+{% block title %}À propos · Shop King{% endblock %}
+
+{% block content %}
+<!-- La maison -->
+<section class="section">
+  <div class="container">
+    <div class="section-heading">
+      <div class="section-heading-spine"><p class="section-heading-eyebrow">À propos</p></div>
+      <div><h1>Une maison qui n'existe pas</h1><p>Pas d'enseigne, pas de registre du commerce, pas de photo de l'équipe. Voici tout de même ce que l'on peut en dire.</p></div>
+    </div>
+    <p class="lead-text">Shop King vend des pièces que tout le monde connaît et que personne ne possède. Du moins, officiellement.</p>
+    <div class="row g-4 g-lg-5">
+      <div class="col-12 col-lg-7">
+        <div class="record"><span class="record-year">1998</span><div><strong>Une première couronne</strong><em>Trouvée dans un vide-grenier. Le vendeur la croyait en plastique. Elle ne l'était pas.</em></div></div>
+        <div class="record"><span class="record-year">2006</span><div><strong>Le premier tableau</strong><em>Un client voulait « le même que celui du musée ». Il a été servi.</em></div></div>
+        <div class="record"><span class="record-year">2015</span><div><strong>Fin des catalogues papier</strong><em>Trop de catalogues retrouvés dans les mauvaises mains.</em></div></div>
+        <div class="record"><span class="record-year">2026</span><div><strong>Ouverture en ligne</strong><em>Sur parrainage uniquement. Si vous lisez ceci, quelqu'un vous a fait confiance.</em></div></div>
+      </div>
+      <div class="col-12 col-lg-4 offset-lg-1">
+        <ul class="register">
+          <li><span>Pièces au catalogue</span><span>{{ product_count }}</span></li>
+          <li><span>Catégories</span><span>{{ category_count }}</span></li>
+          <li><span>Siège social</span><span>Non communiqué</span></li>
+          <li><span>Factures émises</span><span>Aucune</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Les développeurs -->
+<section class="section">
+  <div class="container">
+    <div class="section-heading">
+      <div class="section-heading-spine"><p class="section-heading-eyebrow">Coulisses</p></div>
+      <div><h2>Qui est vraiment derrière</h2><p>Hors fiction : Shop King est un projet étudiant. Aucune pièce n'est à vendre, toutes sont bien au musée.</p></div>
+    </div>
+    <div class="row g-4 g-lg-5">
+      <div class="col-12 col-lg-6 body-text">
+        <p>Ce site a été réalisé par une équipe de trois étudiants dans le cadre du cours <em>Programmation web et sécurité</em> (420-E60-CH), au Cégep de Chicoutimi, à l'automne 2026. L'objectif : concevoir une boutique en ligne complète, de l'administration du catalogue jusqu'à la consultation des produits.</p>
+        <p>Le diagramme de la base de données et la configuration de l'environnement ont été faits à trois. Pour le reste, chacun a pris en charge sa partie, de l'administration jusqu'aux pages du site.</p>
+        <ul class="footer-list">
+          <li>Django et MySQL</li>
+          <li>Bootstrap 5</li>
+          <li>Traduction avec django-modeltranslation</li>
+          <li>Courriels envoyés avec Resend</li>
+          <li>Photos : Wikimedia Commons</li>
+        </ul>
+      </div>
+      <div class="col-12 col-lg-5 offset-lg-1">
+        <div class="record"><span class="record-year">Thomas</span><div><strong>Catalogue et commandes</strong><em>Catégories, attributs des produits, clients, commandes et configuration. Page de contact et envoi des courriels.</em></div></div>
+        <div class="record"><span class="record-year">Lucas</span><div><strong>Produits et vitrine</strong><em>Produits et leurs images, données de départ. En-tête, menu, pied de page, page d'accueil et recherche.</em></div></div>
+        <div class="record"><span class="record-year">Augustin</span><div><strong>Variantes et promotions</strong><em>Écriture des modèles, promotions, variantes et leurs valeurs d'attributs. Fiche produit et page À propos.</em></div></div>
+      </div>
+    </div>
+    <p class="signature">L'équipe Shop King<small>Thomas, Lucas et Augustin · Saguenay, automne 2026</small></p>
+  </div>
+</section>
+{% endblock %}
