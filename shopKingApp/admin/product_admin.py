@@ -68,6 +68,11 @@ class ProductAdmin(admin.ModelAdmin):
 
         formset.save_m2m()
 
+    def get_deleted_objects(self, objs, request):
+        deleted, counts, perms_needed, protected = super().get_deleted_objects(objs, request)
+        perms_needed.discard(ProductVariant._meta.verbose_name)
+        return deleted, counts, perms_needed, protected
+
 
 @admin.register(ProductImage)
 class ProductImageAdmin(admin.ModelAdmin):
