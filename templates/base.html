@@ -25,6 +25,18 @@
     </div></div>
   </nav>
 
+  {% if messages %}
+  <div class="container messages" role="status" aria-live="polite">
+    {% for message in messages %}
+    <div class="message message-{{ message.level_tag }}">
+      <span class="message-text">{{ message }}</span>
+      <button type="button" class="message-close" onclick="this.parentElement.remove()"
+        aria-label="Fermer">&times;</button>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
   <main>
     {% block content %}{% endblock %}
   </main>
