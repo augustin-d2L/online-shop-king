@@ -10,7 +10,12 @@ class IndexView(View):
     template_name = "shopKingApp/index.html"
 
     def get(self, request):
-        return render(request, self.template_name, {"product_count": Product.objects.count()})
+        return render(request, self.template_name, {
+            "product_count": Product.objects.count(),
+            "categories": Category.objects.annotate(product_count=Count("products")).filter(product_count__gt=0),
+            "recent_products": Product.objects.order_by("-created_at")[:4],
+            "promo_products": Product.objects.filter(pk__in=promo_products())[:4],
+        })
 
 def promo_products():
         now = timezone.now()
