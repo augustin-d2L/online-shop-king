@@ -27,6 +27,7 @@
 			{% endif %}
 		</form>
 		<nav class="filters caps" aria-label="Filtrer">
+			<div class="filters-list">
 			<a class="{% if not current_filter %}is-active{% endif %}" href="?{% if current_sort %}sort={{ current_sort }}{% endif %}{% if current_q %}&q={{ current_q }}{% endif %}">Toutes ({{ total_products }})</a>
 		  
 			{% if promo_count > 0 %}
@@ -45,8 +46,9 @@
 			{% empty %}
 			  <span class="filters-empty">Aucune catégorie pour le moment.</span>
 			{% endfor %}
-		  
-			<a class="ms-auto" href="?{% if current_filter %}filter={{ current_filter }}&{% endif %}sort={% if current_sort == 'price_desc' %}price_asc{% else %}price_desc{% endif %}{% if current_q %}&q={{ current_q|urlencode }}{% endif %}">
+			</div>
+
+			<a class="filters-sort" href="?{% if current_filter %}filter={{ current_filter }}&{% endif %}sort={% if current_sort == 'price_desc' %}price_asc{% else %}price_desc{% endif %}{% if current_q %}&q={{ current_q|urlencode }}{% endif %}">
 			  Trier : prix {% if current_sort == 'price_desc' %}↓{% else %}↑{% endif %}
 			</a>
 		  </nav>

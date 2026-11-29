@@ -20,10 +20,32 @@
     </div>
   </header>
   <nav class="site-nav" aria-label="Navigation principale">
-    <div class="container"><div>
+    <div class="container">
+      <button class="site-nav-toggle caps" type="button" aria-expanded="false" aria-controls="site-nav-links">
+        <span class="site-nav-toggle-icon" aria-hidden="true"></span>Menu
+      </button>
+      <div id="site-nav-links">
       <a href="{% url 'shop' %}">Boutique</a><a href="{{ home }}#garanties">Règles</a><a href="{% url 'about' %}">À propos</a><a href="{% url 'contact' %}">Contact</a><a href="{% url 'cart' %}">Panier</a>
     </div></div>
   </nav>
+  <script>
+    (function () {
+      var nav = document.querySelector('.site-nav');
+      var btn = nav.querySelector('.site-nav-toggle');
+      function setOpen(open) {
+        nav.classList.toggle('is-open', open);
+        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      }
+      btn.addEventListener('click', function () { setOpen(!nav.classList.contains('is-open')); });
+      nav.querySelectorAll('#site-nav-links a').forEach(function (a) {
+        a.addEventListener('click', function () { setOpen(false); });
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && nav.classList.contains('is-open')) { setOpen(false); btn.focus(); }
+      });
+      window.matchMedia('(min-width: 768px)').addEventListener('change', function (e) { if (e.matches) setOpen(false); });
+    })();
+  </script>
 
   {% if messages %}
   <div class="container messages" role="status" aria-live="polite">
