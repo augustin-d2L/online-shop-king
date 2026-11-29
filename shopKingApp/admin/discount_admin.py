@@ -58,6 +58,7 @@ class DiscountAdmin(admin.ModelAdmin):
         today = timezone.now()
         return obj.start_date <= today
 
+    @admin.display(description="Montant", ordering="amount")
     def formatted_amount(self, obj):
         if obj.type_discount == Discount.Type.AMOUNT:
             return f"{obj.amount} $"
@@ -65,6 +66,7 @@ class DiscountAdmin(admin.ModelAdmin):
         if obj.type_discount == Discount.Type.PERCENTAGE:
             return f"{obj.amount} %"
 
+    @admin.display(description="Articles liés")
     def related_items(self, obj):
         if not obj.discounted_products.exists() and not obj.discounted_categories.exists():
             return "aucun article lié"

@@ -6,11 +6,11 @@ from django.utils import timezone
 from simple_history.models import HistoricalRecords
 
 class Product(models.Model):
-    name = models.CharField(max_length=100)
-    description = models.TextField()
-    created_at = models.DateTimeField(auto_now_add=True)
-    display_image = models.ForeignKey('ProductImage', on_delete=models.SET_NULL, null=True, blank=True, related_name='displayed_product')
-    attributes = models.ManyToManyField('Attribute', related_name='products', blank=True)
+    name = models.CharField(max_length=100, verbose_name="Nom")
+    description = models.TextField(verbose_name="Description")
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name="Date d'ajout")
+    display_image = models.ForeignKey('ProductImage', on_delete=models.SET_NULL, null=True, blank=True, related_name='displayed_product', verbose_name="Image d'affichage")
+    attributes = models.ManyToManyField('Attribute', related_name='products', blank=True, verbose_name="Attributs")
     history = HistoricalRecords()
 
     def __str__(self):
@@ -37,8 +37,8 @@ class Product(models.Model):
 
 
 class ProductImage(models.Model):
-    image = models.ImageField(upload_to='product_images/')
-    order = models.PositiveIntegerField(default=0)
+    image = models.ImageField(upload_to='product_images/', verbose_name="Image")
+    order = models.PositiveIntegerField(default=0, verbose_name="Ordre d'affichage")
     history = HistoricalRecords()
 
     def __str__(self):
@@ -51,7 +51,7 @@ class ProductImage(models.Model):
 
 
 class Attribute(models.Model):
-    name = models.CharField(max_length=100, unique=True)
+    name = models.CharField(max_length=100, unique=True, verbose_name="Nom")
     history = HistoricalRecords()
 
     def __str__(self):
@@ -64,8 +64,8 @@ class Attribute(models.Model):
 
 
 class AttributeValue(models.Model):
-    value = models.CharField(max_length=100)
-    attribute = models.ForeignKey(Attribute, on_delete=models.CASCADE, related_name='values')
+    value = models.CharField(max_length=100, verbose_name="Valeur")
+    attribute = models.ForeignKey(Attribute, on_delete=models.CASCADE, related_name='values', verbose_name="Attribut")
     history = HistoricalRecords()
 
     def __str__(self):
@@ -86,12 +86,12 @@ class AttributeValue(models.Model):
 
 
 class ProductVariant(models.Model):
-    price = models.DecimalField(max_digits=10, decimal_places=2)
-    sku = models.CharField(max_length=100, unique=True)
-    stock_quantity = models.PositiveIntegerField()
-    product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name='variants')
-    images = models.ManyToManyField(ProductImage, related_name='variants', blank=True)
-    attribute_values = models.ManyToManyField(AttributeValue, related_name='variants', blank=True)
+    price = models.DecimalField(max_digits=10, decimal_places=2, verbose_name="Prix")
+    sku = models.CharField(max_length=100, unique=True, verbose_name="Code SKU")
+    stock_quantity = models.PositiveIntegerField(verbose_name="Quantité en stock")
+    product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name='variants', verbose_name="Produit")
+    images = models.ManyToManyField(ProductImage, related_name='variants', blank=True, verbose_name="Images")
+    attribute_values = models.ManyToManyField(AttributeValue, related_name='variants', blank=True, verbose_name="Valeurs d'attributs")
     history = HistoricalRecords()
 
     def __str__(self):
@@ -143,9 +143,9 @@ class ProductVariant(models.Model):
 
 
 class Category(models.Model):
-    name = models.CharField(max_length=100)
-    image = models.ImageField(upload_to='category_images/', null=True, blank=True)
-    products = models.ManyToManyField(Product, related_name='categories', blank=True)
+    name = models.CharField(max_length=100, verbose_name="Nom")
+    image = models.ImageField(upload_to='category_images/', null=True, blank=True, verbose_name="Image")
+    products = models.ManyToManyField(Product, related_name='categories', blank=True, verbose_name="Produits")
     history = HistoricalRecords()
 
     def __str__(self):
@@ -162,13 +162,13 @@ class Discount(models.Model):
         AMOUNT = 0, 'montant fixe'
         PERCENTAGE = 1, 'pourcentage'
 
-    name = models.CharField(max_length=100)
-    start_date = models.DateTimeField()
-    end_date = models.DateTimeField()
-    amount = models.DecimalField(max_digits=10, decimal_places=2)
-    type_discount = models.PositiveSmallIntegerField(choices=Type.choices, default=Type.AMOUNT)
-    discounted_products = models.ManyToManyField(ProductVariant, related_name='discounts', blank=True)
-    discounted_categories = models.ManyToManyField(Category, related_name='discounts', blank=True)
+    name = models.CharField(max_length=100, verbose_name="Nom")
+    start_date = models.DateTimeField(verbose_name="Date de début")
+    end_date = models.DateTimeField(verbose_name="Date de fin")
+    amount = models.DecimalField(max_digits=10, decimal_places=2, verbose_name="Montant")
+    type_discount = models.PositiveSmallIntegerField(choices=Type.choices, default=Type.AMOUNT, verbose_name="Type de remise")
+    discounted_products = models.ManyToManyField(ProductVariant, related_name='discounts', blank=True, verbose_name="Variantes concernées")
+    discounted_categories = models.ManyToManyField(Category, related_name='discounts', blank=True, verbose_name="Catégories concernées")
     history = HistoricalRecords()
     
     def apply(self, price):
@@ -206,13 +206,13 @@ class Discount(models.Model):
 
 
 class OrderLine(models.Model):
-    order = models.ForeignKey('Order', on_delete=models.CASCADE, related_name='order_lines')
-    product_variant = models.ForeignKey(ProductVariant, on_delete=models.PROTECT, related_name='order_lines')
-    quantity = models.PositiveIntegerField()
-    price = models.DecimalField(max_digits=10, decimal_places=2)
-    price_with_discount = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
-    tax_tps = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
-    tax_tvq = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
+    order = models.ForeignKey('Order', on_delete=models.CASCADE, related_name='order_lines', verbose_name="Commande")
+    product_variant = models.ForeignKey(ProductVariant, on_delete=models.PROTECT, related_name='order_lines', verbose_name="Variante")
+    quantity = models.PositiveIntegerField(verbose_name="Quantité")
+    price = models.DecimalField(max_digits=10, decimal_places=2, verbose_name="Prix unitaire")
+    price_with_discount = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True, verbose_name="Prix remisé")
+    tax_tps = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True, verbose_name="TPS")
+    tax_tvq = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True, verbose_name="TVQ")
     history = HistoricalRecords()
 
     def __str__(self):
@@ -262,10 +262,10 @@ class Order(models.Model):
         DELIVERED = 3, 'livré'
         CANCELED = 4, 'annulé'
 
-    order_date = models.DateTimeField(null=True, blank=True)
-    total_amount = models.DecimalField(max_digits=10, decimal_places=2)
-    status = models.PositiveSmallIntegerField(choices=Status.choices, default=Status.CART)
-    client = models.ForeignKey('Client', on_delete=models.PROTECT, related_name='orders')
+    order_date = models.DateTimeField(null=True, blank=True, verbose_name="Date de commande")
+    total_amount = models.DecimalField(max_digits=10, decimal_places=2, verbose_name="Montant total")
+    status = models.PositiveSmallIntegerField(choices=Status.choices, default=Status.CART, verbose_name="Statut")
+    client = models.ForeignKey('Client', on_delete=models.PROTECT, related_name='orders', verbose_name="Client")
     history = HistoricalRecords()
 
     def __str__(self):
@@ -311,13 +311,13 @@ class Order(models.Model):
 
 
 class Client(models.Model):
-    name = models.CharField(max_length=100)
-    email = models.EmailField(unique=True)
-    country = models.CharField(max_length=100)
-    city = models.CharField(max_length=100)
-    street = models.CharField(max_length=200)
-    street_number = models.CharField(max_length=10)
-    postal_code = models.CharField(max_length=20)
+    name = models.CharField(max_length=100, verbose_name="Nom")
+    email = models.EmailField(unique=True, verbose_name="Courriel")
+    country = models.CharField(max_length=100, verbose_name="Pays")
+    city = models.CharField(max_length=100, verbose_name="Ville")
+    street = models.CharField(max_length=200, verbose_name="Rue")
+    street_number = models.CharField(max_length=10, verbose_name="Numéro civique")
+    postal_code = models.CharField(max_length=20, verbose_name="Code postal")
     history = HistoricalRecords()
 
     def __str__(self):
@@ -330,8 +330,8 @@ class Client(models.Model):
 
 
 class Config(models.Model):
-    key = models.CharField(max_length=100, unique=True)
-    value = models.TextField()
+    key = models.CharField(max_length=100, unique=True, verbose_name="Clé")
+    value = models.TextField(verbose_name="Valeur")
     history = HistoricalRecords()
     
     def __str__(self):
