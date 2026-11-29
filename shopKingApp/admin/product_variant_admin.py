@@ -98,8 +98,8 @@ class ProductVariantAdmin(admin.ModelAdmin):
     #=== page d'affichage ===
     list_display = ['sku', 'product', 'price', 'stock_quantity', 'is_in_stock']
     ordering = ['product', 'sku']
-    search_fields = ['sku']
-    list_filter = [InStockFilter]
+    search_fields = ['sku', 'product__name']
+    list_filter = [InStockFilter, 'product__categories']
 
     @admin.display(description="En stock", boolean=True, ordering="stock_quantity")
     def is_in_stock(self, obj):
