@@ -1,4 +1,6 @@
 from django.contrib import admin
+from django.db.models import Sum
+from django.urls import reverse
 from django.utils.html import format_html
 from ..models import Product, ProductVariant, Category, ProductImage
 from ..admin_forms import ProductAdminForm
@@ -23,7 +25,9 @@ class ProductVariantInline(admin.TabularInline):
 class CategoryInline(admin.TabularInline):
     model = Category.products.through
     fields = ['category']
-    extra = 1
+    extra = 0
+    min_num = 1
+    validate_min = True
     verbose_name = 'Catégorie'
     verbose_name_plural = 'Catégories'
 
@@ -31,11 +35,20 @@ class CategoryInline(admin.TabularInline):
 @admin.register(Product)
 class ProductAdmin(admin.ModelAdmin):
     form = ProductAdminForm
-    list_display = ['image_thumbnail', 'name']
+    list_display = ['image_thumbnail', 'name', 'stock']
     list_display_links = ['image_thumbnail', 'name']
+    list_filter = ['categories']
     search_fields = ['name']
     readonly_fields = ['image_preview']
     inlines = [ProductVariantInline, CategoryInline]
+
+    def get_queryset(self, request):
+        return super().get_queryset(request).annotate(total_stock=Sum('variants__stock_quantity'))
+
+    @admin.display(description="Stock", ordering="total_stock")
+    def stock(self, obj):
+        url = reverse('admin:shopKingApp_productvariant_changelist') + f'?product__id__exact={obj.pk}'
+        return format_html('<a href="{}">{} — modifier</a>', url, obj.total_stock or 0)
 
     @admin.display(description="Image")
     def image_thumbnail(self, obj):
