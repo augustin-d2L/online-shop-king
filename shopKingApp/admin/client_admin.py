@@ -7,9 +7,9 @@ from ..models import Client
 
 @admin.register(Client)
 class ClientAdmin(admin.ModelAdmin):
-    list_display = ('name', 'email', 'city', 'country', 'view_orders_link')
+    list_display = ('username', 'email', 'city', 'country', 'view_orders_link')
     list_filter = ('country', 'city')
-    search_fields = ('name', 'email', 'city', 'postal_code')
+    search_fields = ('username', 'email', 'city', 'postal_code')
 
     @admin.display(description="Commandes")
     def view_orders_link(self, obj):

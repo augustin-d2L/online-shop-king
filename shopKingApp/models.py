@@ -4,6 +4,7 @@ from django.core.exceptions import ValidationError
 from decimal import Decimal
 from django.utils import timezone
 from simple_history.models import HistoricalRecords
+from django.contrib.auth.models import AbstractUser
 
 class Product(models.Model):
     name = models.CharField(max_length=100, verbose_name="Nom")
@@ -269,7 +270,7 @@ class Order(models.Model):
     history = HistoricalRecords()
 
     def __str__(self):
-        return f"Order {self.id} - {self.client.name} - {self.get_status_display()}"
+        return f"Order {self.id} - {self.client} - {self.get_status_display()}"
 
     # = client si panier, NULL sinon. Rempli automatiquement par save().
     cart_client = models.OneToOneField(
@@ -310,9 +311,7 @@ class Order(models.Model):
         super().save(*args, **kwargs)
 
 
-class Client(models.Model):
-    name = models.CharField(max_length=100, verbose_name="Nom")
-    email = models.EmailField(unique=True, verbose_name="Courriel")
+class Client(AbstractUser):
     country = models.CharField(max_length=100, verbose_name="Pays")
     city = models.CharField(max_length=100, verbose_name="Ville")
     street = models.CharField(max_length=200, verbose_name="Rue")
@@ -321,12 +320,12 @@ class Client(models.Model):
     history = HistoricalRecords()
 
     def __str__(self):
-        return self.name
+        return self.get_full_name() or self.username
 
     class Meta:
         verbose_name = 'Client'
         verbose_name_plural = 'Clients'
-        ordering = ['name']
+        ordering = ['username']
 
 
 class Config(models.Model):

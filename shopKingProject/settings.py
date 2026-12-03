@@ -24,8 +24,10 @@ SECRET_KEY = env('SECRET_KEY')
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ["rocklike-ranger-scuff.ngrok-free.dev","127.0.0.1"]
 
+CSRF_TRUSTED_ORIGIN= ["HTTPS://*.ngrok-free.dev"]
+AUTH_USER_MODEL = "shopKingApp.Client"
 
 # Application definition
 
