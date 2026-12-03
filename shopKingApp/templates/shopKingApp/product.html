@@ -40,7 +40,7 @@
             <h1 class="hero-name">{{product.name}}</h1>
             <p class="hero-statement">{{product.description}}</p>
 
-            <form method="post" action="#" id="variant-form">
+            <form method="post" action="{% url 'add_to_cart' product.pk %}" id="variant-form">
               {% csrf_token %}
 
               <p class="price">
