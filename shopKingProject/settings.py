@@ -49,8 +49,10 @@ AUTHENTICATION_BACKENDS = [
     'django.contrib.auth.backends.ModelBackend',
 ]
 
-AXES_FAILURE_LIMIT: 5 # nombre max de tentative de connexion
+AXES_FAILURE_LIMIT = 5 # nombre max de tentative de connexion
 AXES_RESET_ON_SUCCESS = True # reset nombre de tentative si connexion réussie
+AXES_LOCKOUT_PARAMETERS = ["username"]
+AXES_COOLOFF_TIME = 1
 
 MIDDLEWARE = [
     'django.contrib.sessions.middleware.SessionMiddleware',

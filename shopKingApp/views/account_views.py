@@ -33,8 +33,10 @@ class RegisterView(View):
         form = RegisterForm(request.POST)
         if form.is_valid():
             user = form.save()
-            login(request, user)
-            messages.add_message(request, messages.SUCCESS, "Compte créé avec succès !")
+            user = authenticate(request,username=form.cleaned_data["username"],password=form.cleaned_data["password1"])
+            if user is not None:
+                login(request, user)
+                messages.add_message(request, messages.SUCCESS, "Compte créé avec succès !")
             return redirect('index')
 
         return render(request, self.template_name, {"form": form})
