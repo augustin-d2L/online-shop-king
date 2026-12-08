@@ -45,6 +45,10 @@ img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .site-nav.is-open .site-nav-toggle-icon { background: transparent; }
 .site-nav.is-open .site-nav-toggle-icon::before { transform: translateY(5px) rotate(45deg); }
 .site-nav.is-open .site-nav-toggle-icon::after { transform: translateY(-5px) rotate(-45deg); }
+.site-nav form { flex: none; display: flex; margin: 0; border-left: 1px solid var(--line); }
+.site-nav form button { margin: 10px 0; padding: 4px 18px; color: var(--ink); background: transparent; border: 0; border-radius: 0; font: 500 10.5px var(--sans); letter-spacing: .17em; text-transform: uppercase; cursor: pointer; transition: color .2s; }
+.site-nav a:hover, .site-nav form button:hover { color: var(--accent); }
+.site-nav form button:focus-visible { outline: 1px solid var(--accent); outline-offset: 3px; }
 .to-top { position: fixed; right: 24px; bottom: 24px; z-index: 10; display: grid; place-items: center; width: 42px; height: 42px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
 
 /* Messages (django.contrib.messages) */
@@ -260,6 +264,8 @@ form .btn-ink { margin-top: 8px; cursor: pointer; }
   .site-nav.is-open .container > div { display: flex; }
   .site-nav a { margin: 0; padding: 14px 0; border-left: 0; border-top: 1px solid var(--line); font-size: 11.5px; }
   .site-nav a:first-child { border-top: 0; }
+  .site-nav form { border-left: 0; border-top: 1px solid var(--line); }
+  .site-nav form button { width: 100%; margin: 0; padding: 14px 0; font-size: 11.5px; text-align: left; }
   .scaled { height: 42svh; gap: 8px; }
   .scaled-art { flex: 1 1 0; aspect-ratio: auto; }
   .row-price { text-align: left; }

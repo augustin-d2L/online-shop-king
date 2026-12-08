@@ -38,8 +38,8 @@ class ContactView(View):
         email.content_subtype = "html"
 
         try:
-            print("email envoyé")
             email.send()
+            print("email envoyé")
         except Exception:
             messages.error(request, "L'envoi a échoué, réessayez plus tard.")
             return render(request, self.template_name, {"form": form})
