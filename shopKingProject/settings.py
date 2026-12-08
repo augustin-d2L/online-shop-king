@@ -24,8 +24,10 @@ SECRET_KEY = env('SECRET_KEY')
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ["rocklike-ranger-scuff.ngrok-free.dev","127.0.0.1"]
 
+CSRF_TRUSTED_ORIGIN= ["HTTPS://*.ngrok-free.dev"]
+AUTH_USER_MODEL = "shopKingApp.Client"
 
 # Application definition
 
@@ -39,7 +41,16 @@ INSTALLED_APPS = [
     'simple_history',
     'shopKingApp',
     "anymail",
+    "axes",
 ]
+
+AUTHENTICATION_BACKENDS = [
+    'axes.backends.AxesStandaloneBackend',
+    'django.contrib.auth.backends.ModelBackend',
+]
+
+AXES_FAILURE_LIMIT: 5 # nombre max de tentative de connexion
+AXES_RESET_ON_SUCCESS = True # reset nombre de tentative si connexion réussie
 
 MIDDLEWARE = [
     'django.contrib.sessions.middleware.SessionMiddleware',
@@ -50,6 +61,7 @@ MIDDLEWARE = [
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
     'simple_history.middleware.HistoryRequestMiddleware',
+    'axes.middleware.AxesMiddleware',
 ]
 
 ROOT_URLCONF = 'shopKingProject.urls'

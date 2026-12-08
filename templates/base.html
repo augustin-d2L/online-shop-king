@@ -1,20 +1,26 @@
-{% load static %}<!DOCTYPE html>
+{% load static %}
+<!DOCTYPE html>
 <html lang="fr-ca">
+
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Shop King{% endblock %}</title>
   <link rel="icon" href="{% static 'img/favicon.ico' %}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Encode+Sans:wght@400;500;600;700&family=PT+Serif:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Encode+Sans:wght@400;500;600;700&family=PT+Serif:ital,wght@0,400;0,700;1,400&display=swap"
+    rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="{% static 'css/styles.css' %}?v=3" rel="stylesheet">
 </head>
+
 <body id="top">
   {% url 'index' as home %}
   <header class="site-header">
     <div class="container">
-      <div class="site-header-meta caps"><span>Accès sur parrainage</span><span>Localisation non communiquée</span></div>
+      <div class="site-header-meta caps"><span>Accès sur parrainage</span><span>Localisation non communiquée</span>
+      </div>
       <a class="site-brand" href="{{ home }}">Shop King</a>
       <p class="site-tagline">Des pièces qu'on n'est pas censé avoir</p>
     </div>
@@ -25,8 +31,22 @@
         <span class="site-nav-toggle-icon" aria-hidden="true"></span>Menu
       </button>
       <div id="site-nav-links">
-      <a href="{% url 'shop' %}">Boutique</a><a href="{{ home }}#garanties">Règles</a><a href="{% url 'about' %}">À propos</a><a href="{% url 'contact' %}">Contact</a><a href="{% url 'cart' %}">Panier</a>
-    </div></div>
+        <a href="{% url 'shop' %}">Boutique</a>
+        <a href="{{ home }}#garanties">Règles</a>
+        <a href="{% url 'about' %}">À propos</a>
+        <a href="{% url 'contact' %}">Contact</a>
+        <a href="{% url 'cart' %}">Panier</a>
+        {% if user.is_authenticated %}
+        <a href="{% url 'account' %}">Mon compte</a>
+        <form method="post" action="{% url 'logout' %}" class="space-y-5">
+              {% csrf_token %}
+              <input type="submit" value="Déconnexion" class="hover:text-gray-950 transition-colors cursor-pointer">
+            </form>
+        {% else %}
+        <a class="nav-link" href="{% url 'login' %}">Connexion</a>
+        {% endif %}
+      </div>
+    </div>
   </nav>
   <script>
     (function () {
@@ -65,24 +85,34 @@
 
   <footer class="site-footer">
     <div class="container">
-      <div class="footer-head"><a class="footer-brand" href="{{ home }}">Shop King</a><span class="caps" style="color: var(--faint)">Des pièces qu'on n'est pas censé avoir</span></div>
+      <div class="footer-head"><a class="footer-brand" href="{{ home }}">Shop King</a><span class="caps"
+          style="color: var(--faint)">Des pièces qu'on n'est pas censé avoir</span></div>
       <div class="row g-0 footer-body">
         <div class="col-12 col-lg-6">
           <span class="footer-label caps">Colophon</span>
-          <p>Couronnes, tableaux et orfèvrerie dont l'original est réputé ailleurs. Dimensions en centimètres, hauteur avant largeur, questions à l'entrée.</p>
+          <p>Couronnes, tableaux et orfèvrerie dont l'original est réputé ailleurs. Dimensions en centimètres, hauteur
+            avant largeur, questions à l'entrée.</p>
           <ul class="footer-list">
             <li>Aucune facture, aucun reçu, aucun souvenir</li>
             <li>Livraison en caisse banalisée</li>
             <li>Composé en Encode Sans et PT Serif</li>
           </ul>
         </div>
-        <div class="col-12 col-sm-6 col-lg-3"><span class="footer-label caps">Contact</span><p><a href="mailto:contact@example.com">contact@example.com</a><br>Pas de téléphone</p><p class="mt-3">Adresse<br>communiquée la veille</p></div>
-        <div class="col-12 col-sm-6 col-lg-3"><span class="footer-label caps">Ailleurs</span><p><a href="#">Instagram</a><br><a href="#">Lettre d'information</a></p></div>
+        <div class="col-12 col-sm-6 col-lg-3"><span class="footer-label caps">Contact</span>
+          <p><a href="mailto:contact@example.com">contact@example.com</a><br>Pas de téléphone</p>
+          <p class="mt-3">Adresse<br>communiquée la veille</p>
+        </div>
+        <div class="col-12 col-sm-6 col-lg-3"><span class="footer-label caps">Ailleurs</span>
+          <p><a href="#">Instagram</a><br><a href="#">Lettre d'information</a></p>
+        </div>
       </div>
-      <div class="footer-base caps"><span>Site fictif, projet étudiant : aucune pièce n'est à vendre, toutes sont bien au musée.</span><span>Photos : Wikimedia Commons (domaine public ; CC BY-SA : W. Engler, Bede735c, Uklondoncom)</span></div>
+      <div class="footer-base caps"><span>Site fictif, projet étudiant : aucune pièce n'est à vendre, toutes sont bien
+          au musée.</span><span>Photos : Wikimedia Commons (domaine public ; CC BY-SA : W. Engler, Bede735c,
+          Uklondoncom)</span></div>
     </div>
   </footer>
 
   <a class="to-top" href="#top" aria-label="Revenir en haut">↑</a>
 </body>
+
 </html>

@@ -1,6 +1,7 @@
 from django.urls import path
 from django.views.generic import TemplateView
-from .views import IndexView, ShopView, ProductView, ContactView, AboutView, AddToCartView
+from .views import IndexView, ShopView, ProductView, ContactView, AboutView, RegisterView, LoginView, AccountView, LogoutView, AddToCartView
+from .forms import LoginForm
 
 urlpatterns = [
     path('', IndexView.as_view(), name="index"),
@@ -10,4 +11,10 @@ urlpatterns = [
     path('product/<int:pk>/', ProductView.as_view(template_name="shopKingApp/product.html"), name="product"),
     path('product/<int:pk>/ajouter', AddToCartView.as_view(), name='add_to_cart'),
     path('a-propos', AboutView.as_view(), name="about")
+    path('a-propos', AboutView.as_view(), name="about"),
+    path('login', LoginView.as_view(), name="login"),
+    path('register', RegisterView.as_view(), name="register"),
+    path('account', AccountView.as_view(), name="account"),
+    path('accounts/logout/', LogoutView.as_view(), name='logout'),
+    
 ]

@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+
+{% block title %}Connexion · Shop King{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container" style="max-width: 520px;">
+
+    <div class="section-heading">
+      <div>
+        <h1>Connexion</h1>
+        <p>Retrouvez votre panier et vos commandes.</p>
+      </div>
+    </div>
+
+    <form method="post" novalidate>
+      {% csrf_token %}
+
+      {% if form.errors %}
+      <p class="form-error">Nom d'utilisateur ou mot de passe incorrect.</p>
+      {% endif %}
+
+      <div class="field">
+        <label for="{{ form.username.id_for_label }}" class="caps">{{ form.username.label }}</label>
+        {{ form.username }}
+      </div>
+
+      <div class="field">
+        <label for="{{ form.password.id_for_label }}" class="caps">{{ form.password.label }}</label>
+        {{ form.password }}
+      </div>
+
+      <button type="submit" class="btn-ink">Se connecter</button>
+
+      <p class="small-print">
+        Pas encore de compte ?
+        <a href="{% url 'register' %}" class="underline">Créer un compte</a>
+      </p>
+    </form>
+
+  </div>
+</section>
+{% endblock %}
