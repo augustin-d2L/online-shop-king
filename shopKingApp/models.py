@@ -104,7 +104,7 @@ class ProductVariant(models.Model):
         ordering = ['product', 'sku']
         constraints = [
             models.CheckConstraint(
-                check=Q(price__gte=0),
+                condition=Q(price__gte=0),
                 name='variant_price_positive',
                 violation_error_message="Le prix ne peut pas être négatif.",
             ),
@@ -189,17 +189,17 @@ class Discount(models.Model):
         ordering = ['name']
         constraints = [
             models.CheckConstraint(
-                check=Q(end_date__gt=F('start_date')),
+                condition=Q(end_date__gt=F('start_date')),
                 name='discount_end_after_start',
                 violation_error_message="La date de fin doit être après la date de début.",
             ),
             models.CheckConstraint(
-                check=Q(amount__gt=0),
+                condition=Q(amount__gt=0),
                 name='discount_amount_positive',
                 violation_error_message="Le montant de la remise doit être positif.",
             ),
             models.CheckConstraint(
-                check=~Q(type_discount=1) | Q(amount__lte=100),
+                condition=~Q(type_discount=1) | Q(amount__lte=100),
                 name='discount_percentage_max_100',
                 violation_error_message="Un pourcentage ne peut pas dépasser 100.",
             ),
@@ -231,23 +231,23 @@ class OrderLine(models.Model):
                 violation_error_message="Cette variante est déjà dans la commande.",
             ),
             models.CheckConstraint(
-                check=Q(quantity__gte=1),
+                condition=Q(quantity__gte=1),
                 name='orderline_quantity_min_1',
                 violation_error_message="La quantité doit être d'au moins 1.",
             ),
             models.CheckConstraint(
-                check=Q(price__gte=0),
+                condition=Q(price__gte=0),
                 name='orderline_price_positive',
                 violation_error_message="Le prix ne peut pas être négatif.",
             ),
             models.CheckConstraint(
-                check=Q(price_with_discount__isnull=True)
+                condition=Q(price_with_discount__isnull=True)
                 | (Q(price_with_discount__gte=0) & Q(price_with_discount__lte=F('price'))),
                 name='orderline_discount_le_price',
                 violation_error_message="Le prix remisé doit être entre 0 et le prix normal.",
             ),
             models.CheckConstraint(
-                check=(Q(tax_tps__isnull=True) | Q(tax_tps__gte=0))
+                condition=(Q(tax_tps__isnull=True) | Q(tax_tps__gte=0))
                 & (Q(tax_tvq__isnull=True) | Q(tax_tvq__gte=0)),
                 name='orderline_taxes_positive',
                 violation_error_message="Les taxes ne peuvent pas être négatives.",
@@ -285,12 +285,12 @@ class Order(models.Model):
         constraints = [
             # Seul un panier (0) peut ne pas avoir de date
             models.CheckConstraint(
-                check=Q(status=0) | Q(order_date__isnull=False),
+                condition=Q(status=0) | Q(order_date__isnull=False),
                 name='order_date_required_unless_cart',
                 violation_error_message="Une commande hors panier doit avoir une date.",
             ),
             models.CheckConstraint(
-                check=Q(total_amount__gte=0),
+                condition=Q(total_amount__gte=0),
                 name='order_total_positive',
                 violation_error_message="Le total ne peut pas être négatif.",
             ),

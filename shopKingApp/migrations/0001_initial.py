@@ -456,7 +456,7 @@ class Migration(migrations.Migration):
         ),
         migrations.AddConstraint(
             model_name='productvariant',
-            constraint=models.CheckConstraint(check=models.Q(('price__gte', 0)), name='variant_price_positive', violation_error_message='Le prix ne peut pas être négatif.'),
+            constraint=models.CheckConstraint(condition=models.Q(('price__gte', 0)), name='variant_price_positive', violation_error_message='Le prix ne peut pas être négatif.'),
         ),
         migrations.AddConstraint(
             model_name='orderline',
@@ -464,39 +464,39 @@ class Migration(migrations.Migration):
         ),
         migrations.AddConstraint(
             model_name='orderline',
-            constraint=models.CheckConstraint(check=models.Q(('quantity__gte', 1)), name='orderline_quantity_min_1', violation_error_message="La quantité doit être d'au moins 1."),
+            constraint=models.CheckConstraint(condition=models.Q(('quantity__gte', 1)), name='orderline_quantity_min_1', violation_error_message="La quantité doit être d'au moins 1."),
         ),
         migrations.AddConstraint(
             model_name='orderline',
-            constraint=models.CheckConstraint(check=models.Q(('price__gte', 0)), name='orderline_price_positive', violation_error_message='Le prix ne peut pas être négatif.'),
+            constraint=models.CheckConstraint(condition=models.Q(('price__gte', 0)), name='orderline_price_positive', violation_error_message='Le prix ne peut pas être négatif.'),
         ),
         migrations.AddConstraint(
             model_name='orderline',
-            constraint=models.CheckConstraint(check=models.Q(('price_with_discount__isnull', True), models.Q(('price_with_discount__gte', 0), ('price_with_discount__lte', models.F('price'))), _connector='OR'), name='orderline_discount_le_price', violation_error_message='Le prix remisé doit être entre 0 et le prix normal.'),
+            constraint=models.CheckConstraint(condition=models.Q(('price_with_discount__isnull', True), models.Q(('price_with_discount__gte', 0), ('price_with_discount__lte', models.F('price'))), _connector='OR'), name='orderline_discount_le_price', violation_error_message='Le prix remisé doit être entre 0 et le prix normal.'),
         ),
         migrations.AddConstraint(
             model_name='orderline',
-            constraint=models.CheckConstraint(check=models.Q(models.Q(('tax_tps__isnull', True), ('tax_tps__gte', 0), _connector='OR'), models.Q(('tax_tvq__isnull', True), ('tax_tvq__gte', 0), _connector='OR')), name='orderline_taxes_positive', violation_error_message='Les taxes ne peuvent pas être négatives.'),
+            constraint=models.CheckConstraint(condition=models.Q(models.Q(('tax_tps__isnull', True), ('tax_tps__gte', 0), _connector='OR'), models.Q(('tax_tvq__isnull', True), ('tax_tvq__gte', 0), _connector='OR')), name='orderline_taxes_positive', violation_error_message='Les taxes ne peuvent pas être négatives.'),
         ),
         migrations.AddConstraint(
             model_name='order',
-            constraint=models.CheckConstraint(check=models.Q(('status', 0), ('order_date__isnull', False), _connector='OR'), name='order_date_required_unless_cart', violation_error_message='Une commande hors panier doit avoir une date.'),
+            constraint=models.CheckConstraint(condition=models.Q(('status', 0), ('order_date__isnull', False), _connector='OR'), name='order_date_required_unless_cart', violation_error_message='Une commande hors panier doit avoir une date.'),
         ),
         migrations.AddConstraint(
             model_name='order',
-            constraint=models.CheckConstraint(check=models.Q(('total_amount__gte', 0)), name='order_total_positive', violation_error_message='Le total ne peut pas être négatif.'),
+            constraint=models.CheckConstraint(condition=models.Q(('total_amount__gte', 0)), name='order_total_positive', violation_error_message='Le total ne peut pas être négatif.'),
         ),
         migrations.AddConstraint(
             model_name='discount',
-            constraint=models.CheckConstraint(check=models.Q(('end_date__gt', models.F('start_date'))), name='discount_end_after_start', violation_error_message='La date de fin doit être après la date de début.'),
+            constraint=models.CheckConstraint(condition=models.Q(('end_date__gt', models.F('start_date'))), name='discount_end_after_start', violation_error_message='La date de fin doit être après la date de début.'),
         ),
         migrations.AddConstraint(
             model_name='discount',
-            constraint=models.CheckConstraint(check=models.Q(('amount__gt', 0)), name='discount_amount_positive', violation_error_message='Le montant de la remise doit être positif.'),
+            constraint=models.CheckConstraint(condition=models.Q(('amount__gt', 0)), name='discount_amount_positive', violation_error_message='Le montant de la remise doit être positif.'),
         ),
         migrations.AddConstraint(
             model_name='discount',
-            constraint=models.CheckConstraint(check=models.Q(models.Q(('type_discount', 1), _negated=True), ('amount__lte', 100), _connector='OR'), name='discount_percentage_max_100', violation_error_message='Un pourcentage ne peut pas dépasser 100.'),
+            constraint=models.CheckConstraint(condition=models.Q(models.Q(('type_discount', 1), _negated=True), ('amount__lte', 100), _connector='OR'), name='discount_percentage_max_100', violation_error_message='Un pourcentage ne peut pas dépasser 100.'),
         ),
         migrations.AddConstraint(
             model_name='attributevalue',
