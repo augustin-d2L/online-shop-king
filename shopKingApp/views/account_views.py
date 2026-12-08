@@ -7,7 +7,10 @@ from ..forms import RegisterForm, LoginForm
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.template.loader import render_to_string
 from django.core.mail import EmailMessage
+import logging
 import os
+
+logger = logging.getLogger(__name__)
 
 class LoginView(View):
     template_name = "shopKingApp/login.html"
@@ -47,9 +50,10 @@ class RegisterView(View):
             email.content_subtype = "html"
             try:
                 email.send()
-                print("email envoyé")
+                logger.info("Courriel de bienvenue envoyé (user_id=%s)", user.pk)
             except Exception:
-                        messages.error(request, "L'envoi a échoué, réessayez plus tard.")
+                logger.exception("Échec de l'envoi du courriel de bienvenue (user_id=%s)", user.pk)
+                messages.error(request, "L'envoi a échoué, réessayez plus tard.")
 
             if user is not None:
                 login(request, user)
