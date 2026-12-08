@@ -10,12 +10,13 @@ logger = logging.getLogger(__name__)
 #=== FONCTION UTILITAIRE ===
 def delete_orphan_images(image_pks):
     if image_pks:
-        ProductImage.objects.filter(
+        deleted, _ = ProductImage.objects.filter(
             pk__in=image_pks,
             variants__isnull=True,
             displayed_product__isnull=True,
         ).delete()
-        logger.info("Signal de delete d'images produit enfants déclenché")
+        if deleted:
+            logger.info("Images orphelines supprimées (nombre=%s)", deleted)
 
 #=== CATEGORY ===
 # Signal pour supprimer l'ancienne image d'un post lorsque l'image est modifiée
