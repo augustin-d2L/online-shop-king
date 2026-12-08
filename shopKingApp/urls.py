@@ -10,7 +10,7 @@ urlpatterns = [
     path('contact/', ContactView.as_view(), name="contact"),
     path('product/<int:pk>/', ProductView.as_view(template_name="shopKingApp/product.html"), name="product"),
     path('product/<int:pk>/ajouter', AddToCartView.as_view(), name='add_to_cart'),
-    path('a-propos', AboutView.as_view(), name="about")
+    path('a-propos', AboutView.as_view(), name="about"),
     path('a-propos', AboutView.as_view(), name="about"),
     path('login', LoginView.as_view(), name="login"),
     path('register', RegisterView.as_view(), name="register"),

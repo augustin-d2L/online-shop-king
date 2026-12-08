@@ -4,7 +4,9 @@
 
 {% block content %}
 <p>Panier</p>
-{% if var %}
-{{ var }}
+{% if order %}
+    {% for orderline in orderlines %}
+    <p>{{orderline}}</p>
+    {% endfor %}
 {% endif %}
 {% endblock %}

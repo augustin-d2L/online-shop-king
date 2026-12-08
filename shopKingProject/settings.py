@@ -52,6 +52,9 @@ AUTHENTICATION_BACKENDS = [
 AXES_FAILURE_LIMIT: 5 # nombre max de tentative de connexion
 AXES_RESET_ON_SUCCESS = True # reset nombre de tentative si connexion réussie
 
+LOGIN_URL = "login"
+LOGIN_REDIRECT_URL = "index"
+
 MIDDLEWARE = [
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.security.SecurityMiddleware',
