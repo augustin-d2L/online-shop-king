@@ -1,9 +1,11 @@
 from django.db.models import ProtectedError
 from django.db.models.signals import pre_save, post_delete, pre_delete, m2m_changed
 from django.dispatch import receiver
+import logging
 
 from .models import Category, Product, ProductImage, ProductVariant
 
+logger = logging.getLogger(__name__)
 
 #=== FONCTION UTILITAIRE ===
 def delete_orphan_images(image_pks):
@@ -13,6 +15,7 @@ def delete_orphan_images(image_pks):
             variants__isnull=True,
             displayed_product__isnull=True,
         ).delete()
+        logger.info("Signal de delete d'images produit enfants déclenché")
 
 #=== CATEGORY ===
 # Signal pour supprimer l'ancienne image d'un post lorsque l'image est modifiée
@@ -22,6 +25,10 @@ def post_pre_save(sender, instance, **kwargs):
     try:
       old_image = sender.objects.get(pk=instance.pk).image
       if old_image != instance.image:
+        logger.info(
+        "Image de catégorie remplacée (category_id=%s)",
+        instance.pk
+        )
         old_image.delete(False) # Passez False pour ne pas enregistrer le modèle.
     except Category.DoesNotExist:
       pass
@@ -30,6 +37,10 @@ def post_pre_save(sender, instance, **kwargs):
 @receiver(pre_delete, sender=Category)
 def protect_category_with_products(sender, instance, **kwargs):
     if instance.products.exists():
+        logger.warning(
+        "Suppression de catégorie refusée : des produits y sont associés (category_id=%s)",
+        instance.pk
+        )
         raise ProtectedError("Cette catégorie est liée à des produits et ne peut pas être supprimée.", {instance}, )
 
 # Signal pour supprimer l'image associée à un post lorsque le post est supprimé

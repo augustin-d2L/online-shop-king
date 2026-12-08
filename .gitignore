@@ -142,3 +142,5 @@ cython_debug/
 .vscode/
 
 backup.json
+logs/
+*.log
