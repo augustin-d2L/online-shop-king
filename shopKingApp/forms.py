@@ -1,5 +1,5 @@
 from django import forms
-from django.contrib.auth.forms import UserCreationForm, AuthenticationForm
+from django.contrib.auth.forms import UserCreationForm, AuthenticationForm, PasswordChangeForm
 from .models import Client
 class ContactForm(forms.Form):
     SUBJECT_CHOICES = [
@@ -21,10 +21,7 @@ class RegisterForm(UserCreationForm):
 
     class Meta(UserCreationForm.Meta):
         model = Client
-        fields = [
-            "username", "email", "first_name", "last_name",
-            "country", "city", "street", "street_number", "postal_code",
-        ]
+        fields = ["username", "email", "first_name", "last_name","country", "city", "street", "street_number", "postal_code"]
 
     def clean_email(self):
         email = self.cleaned_data["email"].lower()
@@ -37,3 +34,13 @@ class LoginForm(AuthenticationForm):
         super().__init__(*args, **kwargs)
         self.fields["username"].label = "Nom d'utilisateur"
         self.fields["password"].label = "Mot de passe"
+
+class AccountForm(forms.ModelForm):
+    class Meta:
+        model = Client
+        fields = [ "first_name", "last_name", "country", "city", "street", "street_number", "postal_code" ]
+
+class AccountPasswordChangeForm(PasswordChangeForm):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['old_password'].widget.attrs.pop('autofocus', None)

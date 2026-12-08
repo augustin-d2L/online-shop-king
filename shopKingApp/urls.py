@@ -1,7 +1,7 @@
 from django.urls import path
 from django.views.generic import TemplateView
-from .views import IndexView, ShopView, ProductView, ContactView, AboutView, RegisterView, LoginView, AccountView, LogoutView
-from .forms import LoginForm
+from .views import IndexView, ShopView, ProductView, ContactView, AboutView, RegisterView, LoginView, AccountView, LogoutView, PasswordChangeView
+
 urlpatterns = [
     path('', IndexView.as_view(), name="index"),
     path('shop/', ShopView.as_view(), name="shop"),
@@ -13,5 +13,5 @@ urlpatterns = [
     path('register', RegisterView.as_view(), name="register"),
     path('account', AccountView.as_view(), name="account"),
     path('accounts/logout/', LogoutView.as_view(), name='logout'),
-    
+    path("accounts/password-change/", PasswordChangeView.as_view(), name="password_change"),
 ]
