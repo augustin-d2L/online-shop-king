@@ -3,9 +3,12 @@ from django.core.mail import EmailMessage
 from django.shortcuts import redirect, render
 from django.template.loader import render_to_string
 from django.views import View
+import logging
 import os
 
 from shopKingApp.forms import ContactForm
+
+logger = logging.getLogger(__name__)
 
 
 class ContactView(View):
@@ -38,9 +41,10 @@ class ContactView(View):
         email.content_subtype = "html"
 
         try:
-            print("email envoyé")
             email.send()
+            logger.info("Courriel de contact envoyé")
         except Exception:
+            logger.exception("Échec de l'envoi du courriel de contact")
             messages.error(request, "L'envoi a échoué, réessayez plus tard.")
             return render(request, self.template_name, {"form": form})
 

@@ -38,12 +38,13 @@
         <a href="{% url 'cart' %}">Panier</a>
         {% if user.is_authenticated %}
         <a href="{% url 'account' %}">Mon compte</a>
-        <form method="post" action="{% url 'logout' %}" class="space-y-5">
-              {% csrf_token %}
-              <input type="submit" value="Déconnexion" class="hover:text-gray-950 transition-colors cursor-pointer">
-            </form>
+        <form method="post" action="{% url 'logout' %}">
+          {% csrf_token %}
+          <button type="submit">Déconnexion</button>
+        </form>
         {% else %}
         <a class="nav-link" href="{% url 'login' %}">Connexion</a>
+        <a class="nav-link" href="{% url 'register' %}">Inscription</a>
         {% endif %}
       </div>
     </div>
