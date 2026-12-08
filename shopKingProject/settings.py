@@ -54,6 +54,9 @@ AXES_RESET_ON_SUCCESS = True # reset nombre de tentative si connexion réussie
 AXES_LOCKOUT_PARAMETERS = ["username"]
 AXES_COOLOFF_TIME = 1
 
+LOGIN_URL = "login"
+LOGIN_REDIRECT_URL = "index"
+
 MIDDLEWARE = [
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.security.SecurityMiddleware',
