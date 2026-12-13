@@ -145,7 +145,7 @@ class ProductVariant(models.Model):
 
 class Category(models.Model):
     name = models.CharField(max_length=100, verbose_name="Nom")
-    image = models.ImageField(upload_to='category_images/', null=True, blank=True, verbose_name="Image")
+    image = models.ImageField(upload_to='category_images/', null=True, verbose_name="Image")
     products = models.ManyToManyField(Product, related_name='categories', blank=True, verbose_name="Produits")
     history = HistoricalRecords(m2m_fields=[products])
 
