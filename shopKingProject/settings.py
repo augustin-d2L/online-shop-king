@@ -1,7 +1,6 @@
 from pathlib import Path
 import sys
 import environ
-import os
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -13,7 +12,7 @@ env = environ.Env(
 )
 
 # Read the .env file
-environ.Env.read_env(os.path.join(BASE_DIR, '.env'))
+environ.Env.read_env(BASE_DIR / '.env')
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/4.2/howto/deployment/checklist/
@@ -22,7 +21,7 @@ environ.Env.read_env(os.path.join(BASE_DIR, '.env'))
 SECRET_KEY = env('SECRET_KEY')
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = env('DEBUG')
 
 ALLOWED_HOSTS = ["rocklike-ranger-scuff.ngrok-free.dev","127.0.0.1"]
 
@@ -91,9 +90,11 @@ WSGI_APPLICATION = 'shopKingProject.wsgi.application'
 
 EMAIL_BACKEND = "anymail.backends.resend.EmailBackend"
 ANYMAIL = {
-    "RESEND_API_KEY": os.environ.get("RESEND_API_KEY"),
+    "RESEND_API_KEY": env("RESEND_API_KEY"),
 }
 DEFAULT_FROM_EMAIL = "onboarding@resend.dev"
+FROM_MAIL_CONTACT = env("FROM_MAIL_CONTACT")
+TO_MAIL_CONTACT = env("TO_MAIL_CONTACT")
 
 
 

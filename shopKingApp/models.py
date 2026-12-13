@@ -12,7 +12,7 @@ class Product(models.Model):
     created_at = models.DateTimeField(auto_now_add=True, verbose_name="Date d'ajout")
     display_image = models.ForeignKey('ProductImage', on_delete=models.SET_NULL, null=True, blank=True, related_name='displayed_product', verbose_name="Image d'affichage")
     attributes = models.ManyToManyField('Attribute', related_name='products', blank=True, verbose_name="Attributs")
-    history = HistoricalRecords()
+    history = HistoricalRecords(m2m_fields=[attributes])
 
     def __str__(self):
         return self.name
@@ -93,7 +93,7 @@ class ProductVariant(models.Model):
     product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name='variants', verbose_name="Produit")
     images = models.ManyToManyField(ProductImage, related_name='variants', blank=True, verbose_name="Images")
     attribute_values = models.ManyToManyField(AttributeValue, related_name='variants', blank=True, verbose_name="Valeurs d'attributs")
-    history = HistoricalRecords()
+    history = HistoricalRecords(m2m_fields=[images, attribute_values])
 
     def __str__(self):
         return f"{self.product.name} - {self.sku}"
@@ -147,7 +147,7 @@ class Category(models.Model):
     name = models.CharField(max_length=100, verbose_name="Nom")
     image = models.ImageField(upload_to='category_images/', null=True, blank=True, verbose_name="Image")
     products = models.ManyToManyField(Product, related_name='categories', blank=True, verbose_name="Produits")
-    history = HistoricalRecords()
+    history = HistoricalRecords(m2m_fields=[products])
 
     def __str__(self):
         return self.name
@@ -170,7 +170,7 @@ class Discount(models.Model):
     type_discount = models.PositiveSmallIntegerField(choices=Type.choices, default=Type.AMOUNT, verbose_name="Type de remise")
     discounted_products = models.ManyToManyField(ProductVariant, related_name='discounts', blank=True, verbose_name="Variantes concernées")
     discounted_categories = models.ManyToManyField(Category, related_name='discounts', blank=True, verbose_name="Catégories concernées")
-    history = HistoricalRecords()
+    history = HistoricalRecords(m2m_fields=[discounted_products, discounted_categories])
     
     def apply(self, price):
         """Renvoie le prix après application de cette remise (jamais négatif)."""

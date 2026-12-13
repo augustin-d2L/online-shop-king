@@ -1,4 +1,5 @@
 from django.contrib import admin
+from simple_history.admin import SimpleHistoryAdmin
 from django.urls import reverse
 from django.utils.html import format_html, format_html_join
 from django.db.models import Count
@@ -19,7 +20,7 @@ class OrderLineInline(admin.TabularInline):
 
 
 @admin.register(OrderLine)
-class OrderLineAdmin(admin.ModelAdmin):
+class OrderLineAdmin(SimpleHistoryAdmin):
     list_display = ('order', 'product_variant', 'quantity', 'line_total')
     list_filter = ('order__status',)
     search_fields = ('order__id', 'product_variant__sku')
@@ -31,7 +32,7 @@ class OrderLineAdmin(admin.ModelAdmin):
 
 
 @admin.register(Order)
-class OrderAdmin(admin.ModelAdmin):
+class OrderAdmin(SimpleHistoryAdmin):
     list_display = ('id', 'client', 'status', 'total_amount', 'order_date')
     list_filter = ('status', 'order_date')
     search_fields = ('id', 'client__name')

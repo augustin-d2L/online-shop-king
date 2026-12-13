@@ -1,4 +1,5 @@
 from django.contrib import admin
+from simple_history.admin import SimpleHistoryAdmin
 from django.urls import reverse
 from django.utils.html import format_html
 
@@ -7,7 +8,7 @@ from ..admin_forms import CategoryAdminForm
 
 
 @admin.register(Category)
-class CategoryAdmin(admin.ModelAdmin):
+class CategoryAdmin(SimpleHistoryAdmin):
     form = CategoryAdminForm
     list_display = ['name', 'image_preview','view_products_link']
     list_filter = ["name"]

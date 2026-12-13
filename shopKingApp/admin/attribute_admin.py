@@ -1,4 +1,5 @@
 from django.contrib import admin
+from simple_history.admin import SimpleHistoryAdmin
 from django.db.models import Count
 from django.urls import reverse
 from django.utils.html import format_html
@@ -12,7 +13,7 @@ class AttributeValueInline(admin.TabularInline):
 
 
 @admin.register(Attribute)
-class AttributeAdmin(admin.ModelAdmin):
+class AttributeAdmin(SimpleHistoryAdmin):
     list_display = ('name', 'view_values_link')
     search_fields = ('name',)
     inlines = (AttributeValueInline,)
@@ -30,7 +31,7 @@ class AttributeAdmin(admin.ModelAdmin):
 
 
 @admin.register(AttributeValue)
-class AttributeValueAdmin(admin.ModelAdmin):
+class AttributeValueAdmin(SimpleHistoryAdmin):
     list_display = ('value', 'attribute')
     list_filter = ('attribute',)
     search_fields = ('value', 'attribute__name')

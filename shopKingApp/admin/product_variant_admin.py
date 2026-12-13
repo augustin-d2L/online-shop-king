@@ -1,6 +1,7 @@
 from typing import Any
 from django import forms
 from django.contrib import admin
+from simple_history.admin import SimpleHistoryAdmin
 from django.contrib.admin.utils import flatten_fieldsets
 from django.db.models.query import QuerySet
 from django.utils.html import format_html_join, format_html
@@ -93,7 +94,7 @@ class ProductVariantAdminForm(forms.ModelForm):
 
 
 @admin.register(ProductVariant)
-class ProductVariantAdmin(admin.ModelAdmin):
+class ProductVariantAdmin(SimpleHistoryAdmin):
     form = ProductVariantAdminForm
     #=== page d'affichage ===
     list_display = ['sku', 'product', 'price', 'stock_quantity', 'is_in_stock']

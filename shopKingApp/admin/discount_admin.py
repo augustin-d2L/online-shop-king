@@ -1,4 +1,5 @@
 from django.contrib import admin
+from simple_history.admin import SimpleHistoryAdmin
 from django.utils import timezone
 from django.utils.html import format_html_join, format_html
 from django.utils.safestring import mark_safe
@@ -45,7 +46,7 @@ class CurrentDiscountFilter(admin.SimpleListFilter):
     
 
 @admin.register(Discount)
-class DiscountAdmin(admin.ModelAdmin):
+class DiscountAdmin(SimpleHistoryAdmin):
     #=== page d'affichage ===
     list_display = ("name", "start_date", "end_date", "formatted_amount", "type_discount", "related_items", "is_current")
     ordering = ['name',]

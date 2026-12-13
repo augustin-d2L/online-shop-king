@@ -1,10 +1,10 @@
+from django.conf import settings
 from django.contrib import messages
 from django.core.mail import EmailMessage
 from django.shortcuts import redirect, render
 from django.template.loader import render_to_string
 from django.views import View
 import logging
-import os
 
 from shopKingApp.forms import ContactForm
 
@@ -33,8 +33,8 @@ class ContactView(View):
         email = EmailMessage(
             subject=f"[Contact] {data['subject']}",
             body=html_content,
-            from_email=os.environ["FROM_MAIL_CONTACT"],
-            to=[os.environ["TO_MAIL_CONTACT"]],
+            from_email=settings.FROM_MAIL_CONTACT,
+            to=[settings.TO_MAIL_CONTACT],
             reply_to=[data["email"]],
             cc=[data["email"]],
         )

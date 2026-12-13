@@ -8,7 +8,6 @@ from django.contrib.auth.mixins import LoginRequiredMixin
 from django.template.loader import render_to_string
 from django.core.mail import EmailMessage
 import logging
-import os
 
 logger = logging.getLogger(__name__)
 
@@ -44,7 +43,7 @@ class RegisterView(View):
             email = EmailMessage(
                  subject=f"Bienvenue {user.username} ",
                  body=html_content,
-                 from_email=os.environ["FROM_MAIL_CONTACT"],
+                 from_email=settings.FROM_MAIL_CONTACT,
                  to=[user.email]
                  )
             email.content_subtype = "html"

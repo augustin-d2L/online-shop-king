@@ -1,4 +1,5 @@
 from django.contrib import admin
+from simple_history.admin import SimpleHistoryAdmin
 from django.db.models import Sum
 from django.urls import reverse
 from django.utils.html import format_html
@@ -33,7 +34,7 @@ class CategoryInline(admin.TabularInline):
 
 
 @admin.register(Product)
-class ProductAdmin(admin.ModelAdmin):
+class ProductAdmin(SimpleHistoryAdmin):
     form = ProductAdminForm
     list_display = ['image_thumbnail', 'name', 'stock']
     list_display_links = ['image_thumbnail', 'name']
@@ -88,7 +89,7 @@ class ProductAdmin(admin.ModelAdmin):
 
 
 @admin.register(ProductImage)
-class ProductImageAdmin(admin.ModelAdmin):
+class ProductImageAdmin(SimpleHistoryAdmin):
     list_display = ['image_thumbnail', '__str__', 'order']
     readonly_fields = ['image_preview']
 
