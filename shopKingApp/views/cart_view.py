@@ -27,62 +27,54 @@ def get_cart_line(request, line_id):
         order__status=Order.Status.CART,
     )
 
-class AddToCartView(LoginRequiredMixin, View):# TODO verifier une première fois les quantité
-    template_name="shopKingApp/panier.html"#attention transaction TODO mettre les save a la fin
-    #TODO rendre les quantité dynamique
-    #TODO eviter les repetition dans le code
-    #TODO total amount dans cart ?
-    #TODO ajouter verif comparaison dans le panier VS en stock
+class AddToCartView(LoginRequiredMixin, View):
+
+    def get(self, request, pk):
+        return redirect("product", pk=pk)
 
     def post(self, request, pk):
         product = get_object_or_404(Product, pk=pk)
-        product_variant = get_object_or_404(ProductVariant, pk=request.POST.get("variant_id"))
-        tps = Decimal(Config.objects.get(key="TAX0").value)
-        tvq = Decimal(Config.objects.get(key="TAX1").value)
+
+        variant_id = request.POST.get("variant_id", "")
+        if not variant_id.isdigit():
+            messages.error(request, "Choisissez vos options avant d'ajouter au panier.")
+            return redirect("product", pk=pk)
+        variant = get_object_or_404(ProductVariant, pk=variant_id, product=product)
 
         try:
-            order = Order.objects.get(client=request.user, status=Order.Status.CART) 
-        except Order.DoesNotExist:
-            order = None  
+            quantity = int(request.POST.get("quantity", "1"))
+        except ValueError:
+            quantity = 0
+        if quantity < 1:
+            messages.error(request, "Quantité invalide.")
+            return redirect("product", pk=pk)
 
-        if order is not None:
-            try:
-                orderline = OrderLine.objects.get(order=order, product_variant=product_variant)
-            except OrderLine.DoesNotExist:
-                orderline = None
+        order, _ = Order.objects.get_or_create(
+            client=request.user,
+            status=Order.Status.CART,
+            defaults={"total_amount": 0},
+        )
+        line = OrderLine.objects.filter(order=order, product_variant=variant).first()
+        already_in_cart = line.quantity if line else 0
 
-            if orderline is not None:
-                orderline.quantity = orderline.quantity + 1
-                orderline.price = product_variant.price * orderline.quantity
-                orderline.price_with_discount = product_variant.best_price * orderline.quantity
-                orderline.tax_tps = (orderline.price_with_discount * tps / 100).quantize(Decimal("0.01"))
-                orderline.tax_tvq = (orderline.price_with_discount * tvq / 100).quantize(Decimal("0.01"))
-                orderline.save()
-            if orderline is None:
-                orderline = OrderLine.objects.create(
-                    order=order, 
-                    product_variant=product_variant, 
-                    quantity=1, 
-                    price=product_variant.price, 
-                    price_with_discount=product_variant.best_price,
-                    tax_tps= (product_variant.best_price * tps/100).quantize(Decimal("0.01")),
-                    tax_tvq= (product_variant.best_price * tvq/100).quantize(Decimal("0.01"))
-                )
+        remaining = variant.stock_quantity - already_in_cart
+        if quantity > remaining:
+            if remaining <= 0:
+                messages.error(request, "Vous avez déjà tout le stock disponible de cette pièce dans votre panier.")
+            else:
+                messages.error(request, f"Vous ne pouvez en ajouter que {remaining} de plus.")
+            return redirect("product", pk=pk)
 
-        if order is None:
-            order = Order.objects.create(total_amount=0, status=Order.Status.CART, client=request.user)
-            orderline = OrderLine.objects.create(
-                order=order, 
-                product_variant=product_variant, 
-                quantity=1, 
-                price=product_variant.price, 
-                price_with_discount=product_variant.best_price,
-                tax_tps= (product_variant.best_price * tps/100).quantize(Decimal("0.01")),
-                tax_tvq= (product_variant.best_price * tvq/100).quantize(Decimal("0.01"))
-            )
+        if line is None:
+            line = OrderLine(order=order, product_variant=variant, quantity=quantity)
+        else:
+            line.quantity += quantity
 
-        messages.success(request, f"« {product.name} » a été ajouté au panier.")
-        return redirect("product", pk=product.pk)
+        update_line_amounts(line, *get_tax_rates())
+        line.save()
+
+        messages.success(request, f"{quantity} × « {product.name} » ajouté au panier.")
+        return redirect("product", pk=pk)
 
 
 class CartView(LoginRequiredMixin, View):

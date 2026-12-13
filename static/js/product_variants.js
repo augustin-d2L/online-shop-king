@@ -11,6 +11,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const stockEl = document.getElementById("variant-stock");
     const variantIdEl = document.getElementById("variant-id");
     const buttonEl = document.getElementById("add-to-cart");
+    const quantityInput = document.getElementById("quantity");
 
     function getSelection() {
         const selection = {};
@@ -42,6 +43,8 @@ document.addEventListener("DOMContentLoaded", () => {
             stockEl.textContent = "Choisissez vos options.";
             stockEl.classList.remove("is-available");
             oldPriceEl.hidden = true;
+            quantityInput.disabled = true;
+            quantityInput.value = 1;
             return;
         }
 
@@ -50,6 +53,11 @@ document.addEventListener("DOMContentLoaded", () => {
         oldPriceEl.hidden = variant.best_price === variant.price;
         oldPriceEl.textContent = `${variant.price_display} $`;
         stockEl.classList.toggle("is-available", variant.stock > 0);
+        quantityInput.max = variant.stock;
+        quantityInput.disabled = variant.stock === 0;
+        if (Number(quantityInput.value) > variant.stock) {
+        quantityInput.value = Math.max(variant.stock, 1);
+        }
 
         if (variant.stock > 0) {
             stockEl.textContent = `En stock (${variant.stock})`;
@@ -62,4 +70,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
     inputs.forEach((input) => input.addEventListener("change", update));
     update();
+
+    quantityInput.addEventListener("change", () => {
+        const max = Number(quantityInput.max) || 1;
+        let value = parseInt(quantityInput.value, 10) || 1;
+        quantityInput.value = Math.min(Math.max(value, 1), max);
+    });
 });
