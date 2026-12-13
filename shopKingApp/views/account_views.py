@@ -7,7 +7,10 @@ from ..forms import RegisterForm, LoginForm, AccountForm, AccountPasswordChangeF
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.template.loader import render_to_string
 from django.core.mail import EmailMessage
+import logging
 import os
+
+logger = logging.getLogger(__name__)
 
 class LoginView(View):
     template_name = "shopKingApp/login.html"
@@ -47,8 +50,14 @@ class RegisterView(View):
             email.content_subtype = "html"
             try:
                 email.send()
+                logger.info("Courriel de bienvenue envoyé (user_id=%s)", user.pk)
             except Exception:
-                messages.error(request, "Compte créé, mais l'e-mail de bienvenue n'a pas pu être envoyé.")
+                logger.exception("Échec de l'envoi du courriel de bienvenue (user_id=%s)", user.pk)
+                messages.error(request, "L'envoi a échoué, réessayez plus tard.")
+
+            if user is not None:
+                login(request, user)
+                messages.add_message(request, messages.SUCCESS, "Compte créé avec succès !")
             return redirect('index')
 
         return render(request, self.template_name, {"form": form})

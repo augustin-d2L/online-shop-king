@@ -3,5 +3,92 @@
 {% block title %}Panier · Shop King{% endblock %}
 
 {% block content %}
-{# ponytail: page vide en attendant le panier #}
+<section class="section">
+  <div class="container">
+    <div class="section-heading">
+      <div class="section-heading-spine"><p class="section-heading-eyebrow">Panier</p></div>
+      <div>
+        <h1>Votre panier</h1>
+        <p>Les pièces mises de côté le restent quinze jours. Passé ce délai, elles retournent discrètement au catalogue.</p>
+      </div>
+    </div>
+
+    {% if orderlines %}
+    <div class="row g-4 g-lg-5">
+
+      <!-- Lignes du panier -->
+      <div class="col-12 col-lg-8">
+        {% for line in orderlines %}
+        {% with variant=line.product_variant product=line.product_variant.product %}
+        <div class="row-list cart-line row g-3 align-items-center">
+          <div class="col-auto">
+            <a class="row-thumb d-block" href="{% url 'product' product.pk %}">
+              {% with image=variant.images.first|default:product.display_image %}
+                {% if image %}<img src="{{ image.image.url }}" alt="{{ product.name }}" loading="lazy">{% endif %}
+              {% endwith %}
+            </a>
+          </div>
+
+          <div class="col">
+            <p class="row-title"><a href="{% url 'product' product.pk %}">{{ product.name }}</a></p>
+            <p class="row-detail">
+              {% for value in variant.get_attribute_values %}{{ value.value }} · {% endfor %}
+              Réf. {{ variant.sku }}
+            </p>
+            <div class="cart-actions mt-2">
+                <form method="post" action="{% url 'cart_update' line.pk %}" class="cart-qty">
+                  {% csrf_token %}
+                  <label class="caps" for="qty-{{ line.pk }}">Quantité</label>
+                  <input type="number" id="qty-{{ line.pk }}" name="quantity"
+                         value="{{ line.quantity }}" min="0" max="{{ variant.stock_quantity }}">
+                  <button type="submit" class="cart-link caps">Mettre à jour</button>
+                </form>
+              
+                <form method="post" action="{% url 'cart_remove' line.pk %}">
+                  {% csrf_token %}
+                  <button type="submit" class="cart-link caps">Retirer</button>
+                </form>
+              </div>
+          </div>
+
+          <div class="col-12 col-md-auto row-price">
+            <span>{{ line.price_with_discount|floatformat:"2g" }} $</span>
+            {% if line.price_with_discount < line.price %}
+              <s class="cart-old-price">{{ line.price|floatformat:"2g" }} $</s>
+            {% endif %}
+          </div>
+        </div>
+        {% endwith %}
+        {% endfor %}
+
+        <a class="more" href="{% url 'shop' %}">← Continuer à parcourir la boutique</a>
+      </div>
+
+      <!-- Récapitulatif -->
+      <div class="col-12 col-lg-4">
+        <p class="caps" style="color: var(--accent)">Récapitulatif</p>
+        <ul class="register">
+          <li><span>Sous-total</span><span>{{ subtotal|floatformat:"2g" }} $</span></li>
+          <li><span>TPS</span><span>{{ tps|floatformat:"2g" }} $</span></li>
+          <li><span>TVQ</span><span>{{ tvq|floatformat:"2g" }} $</span></li>
+        </ul>
+        <div class="steps-total cart-total">
+          <span class="caps">Total</span>
+          <b>{{ total|floatformat:"2g" }} $</b>
+        </div>
+        <button class="btn-ink w-100 mt-4" type="button" disabled>Passer la commande</button>
+        <p class="small-print">Paiement à la remise, en main propre. Aucun reçu ne sera émis, et il vaut mieux pour tout le monde que vous n'en demandiez pas.</p>
+      </div>
+
+    </div>
+
+    {% else %}
+    <div class="row-list">
+      <p class="row-title">Votre panier est vide.</p>
+      <p class="small-print mt-2">Rien de réservé pour l'instant. Les musées dorment tranquilles.</p>
+    </div>
+    <a class="more" href="{% url 'shop' %}">Voir la boutique →</a>
+    {% endif %}
+  </div>
+</section>
 {% endblock %}
