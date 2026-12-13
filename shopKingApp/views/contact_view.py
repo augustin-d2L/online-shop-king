@@ -39,7 +39,6 @@ class ContactView(View):
 
         try:
             email.send()
-            print("email envoyé")
         except Exception:
             messages.error(request, "L'envoi a échoué, réessayez plus tard.")
             return render(request, self.template_name, {"form": form})

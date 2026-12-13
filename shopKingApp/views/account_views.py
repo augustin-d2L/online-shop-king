@@ -17,9 +17,8 @@ class LoginView(View):
 
     def post(self, request):
         form = LoginForm(request, data=request.POST)
-        user = authenticate(request,username=request.POST.get("username"),password=request.POST.get("password"),)
-        if user:
-            login(request, user)
+        if form.is_valid():
+            login(request, form.get_user())
             return redirect("index")
 
         messages.error(request, "Nom d'utilisateur ou mot de passe invalide.")
@@ -35,8 +34,8 @@ class RegisterView(View):
         form = RegisterForm(request.POST)
         if form.is_valid():
             user = form.save()
-            login(request, user)
-            messages.add_message(request, messages.SUCCESS, "Compte créé avec succès !")
+            login(request, user,backend="django.contrib.auth.backends.ModelBackend")
+            messages.success(request, "Compte créé avec succès !")
 
             html_content = render_to_string("emails/register.html", {"user_name": user.username,"site_url": request.build_absolute_uri("/")})
             email = EmailMessage(
@@ -48,9 +47,8 @@ class RegisterView(View):
             email.content_subtype = "html"
             try:
                 email.send()
-                print("email envoyé")
             except Exception:
-                messages.error(request, "L'envoi a échoué, réessayez plus tard.")
+                messages.error(request, "Compte créé, mais l'e-mail de bienvenue n'a pas pu être envoyé.")
             return redirect('index')
 
         return render(request, self.template_name, {"form": form})
@@ -79,7 +77,7 @@ class PasswordChangeView(LoginRequiredMixin, View):
             return redirect("account")
         return render(request, self.template_name, {"form": form})
 
-    
+
 class AccountView(LoginRequiredMixin, View):
     template_name = "shopKingApp/account.html"
 

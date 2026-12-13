@@ -38,7 +38,16 @@ class LoginForm(AuthenticationForm):
 class AccountForm(forms.ModelForm):
     class Meta:
         model = Client
-        fields = [ "first_name", "last_name", "country", "city", "street", "street_number", "postal_code" ]
+        fields = ["first_name", "last_name", "country", "city","street", "street_number", "postal_code"]
+        labels = {
+            "first_name": "Prénom",
+            "last_name": "Nom",
+            "country": "Pays",
+            "city": "Ville",
+            "street": "Rue",
+            "street_number": "Numéro",
+            "postal_code": "Code postal",
+        }
 
 class AccountPasswordChangeForm(PasswordChangeForm):
     def __init__(self, *args, **kwargs):
