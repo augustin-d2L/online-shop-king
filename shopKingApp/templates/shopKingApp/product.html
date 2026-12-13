@@ -36,7 +36,6 @@
             {% endif %}
           </div>
           <div class="col-12 col-lg-5">
-            <p class="hero-eyebrow caps">Couronnes · Paris, 1855 (TODO)</p>
             <h1 class="hero-name">{{product.name}}</h1>
             <p class="hero-statement">{{product.description}}</p>
 
@@ -51,6 +50,10 @@
 
               <input type="hidden" name="variant_id" id="variant-id">
               <p class="d-flex flex-wrap align-items-center gap-4 mt-4">
+                <span class="cart-qty">
+                  <label class="caps" for="quantity">Quantité</label>
+                  <input type="number" id="quantity" name="quantity" value="1" min="1" step="1" disabled>
+                </span>
                 <button type="submit" class="btn-ink" id="add-to-cart" disabled>Ajouter au panier</button>
                 <a class="underline caps" href="{% url 'contact' %}">La voir sur place</a>
               </p>
