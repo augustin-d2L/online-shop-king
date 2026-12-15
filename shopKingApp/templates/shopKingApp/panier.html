@@ -76,11 +76,39 @@
           <span class="caps">Total</span>
           <b>{{ total|floatformat:"2g" }} $</b>
         </div>
+        {% if paypal_client_id %}
+        <div id="paypal-buttons" class="mt-4"></div>
+        <p id="paypal-error" class="form-error" role="alert" hidden>Le paiement n'a pas abouti. Réessayez dans un instant.</p>
+        {% else %}
         <button class="btn-ink w-100 mt-4" type="button" disabled>Passer la commande</button>
-        <p class="small-print">Paiement à la remise, en main propre. Aucun reçu ne sera émis, et il vaut mieux pour tout le monde que vous n'en demandiez pas.</p>
+        {% endif %}
+        <p class="small-print">Paiement par PayPal, en mode test : aucun argent réel n'est prélevé. Aucun reçu ne sera émis, et il vaut mieux pour tout le monde que vous n'en demandiez pas.</p>
       </div>
 
     </div>
+
+    {% if paypal_client_id %}
+    <script src="https://www.paypal.com/sdk/js?client-id={{ paypal_client_id|urlencode }}&currency=CAD&locale=fr_CA"></script>
+    <script>
+      async function postPaypal(url) {
+        const response = await fetch(url, { method: 'POST', headers: { 'X-CSRFToken': '{{ csrf_token }}' } });
+        if (!response.ok || response.redirected) {
+          location.reload(); // le serveur a mis la raison dans les messages
+          throw new Error('Paiement refusé par le serveur');
+        }
+        return response.json();
+      }
+
+      paypal.Buttons({
+        createOrder: async () => (await postPaypal("{% url 'paypal_create' %}")).id,
+        onApprove: async () => {
+          await postPaypal("{% url 'paypal_capture' %}");
+          location.reload();
+        },
+        onError: () => { document.getElementById('paypal-error').hidden = false; },
+      }).render('#paypal-buttons');
+    </script>
+    {% endif %}
 
     {% else %}
     <div class="row-list">

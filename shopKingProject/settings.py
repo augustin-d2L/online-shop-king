@@ -96,6 +96,12 @@ DEFAULT_FROM_EMAIL = "onboarding@resend.dev"
 FROM_MAIL_CONTACT = env("FROM_MAIL_CONTACT")
 TO_MAIL_CONTACT = env("TO_MAIL_CONTACT")
 
+# Sans clés, le site fonctionne mais le bouton PayPal n'apparaît pas
+PAYPAL_CLIENT_ID = env("PAYPAL_CLIENT_ID", default="")
+PAYPAL_CLIENT_SECRET = env("PAYPAL_CLIENT_SECRET", default="")
+# La valeur par défaut (same-origin) coupe le lien avec la popup PayPal
+SECURE_CROSS_ORIGIN_OPENER_POLICY = "same-origin-allow-popups"
+
 
 
 
