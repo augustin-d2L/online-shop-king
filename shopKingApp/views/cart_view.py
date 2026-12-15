@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.views import View
 from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib.auth.mixins import LoginRequiredMixin
@@ -17,6 +18,16 @@ def update_line_amounts(line, tps, tvq):
     line.price_with_discount = variant.best_price * line.quantity
     line.tax_tps = (line.price_with_discount * tps / 100).quantize(Decimal("0.01"))
     line.tax_tvq = (line.price_with_discount * tvq / 100).quantize(Decimal("0.01"))
+
+
+def cart_totals(order):
+    sums = OrderLine.objects.filter(order=order).aggregate(
+        subtotal=Sum("price_with_discount"),
+        tps=Sum("tax_tps"),
+        tvq=Sum("tax_tvq"),
+    )
+    totals = {key: value or Decimal("0") for key, value in sums.items()}
+    return {**totals, "total": sum(totals.values())}
 
 
 def get_cart_line(request, line_id):
@@ -88,22 +99,11 @@ class CartView(LoginRequiredMixin, View):
             .prefetch_related("product_variant__images")
         )
 
-        sums = orderlines.aggregate(
-            subtotal=Sum("price_with_discount"),
-            tps=Sum("tax_tps"),
-            tvq=Sum("tax_tvq"),
-        )
-        subtotal = sums["subtotal"] or Decimal("0")
-        tps = sums["tps"] or Decimal("0")
-        tvq = sums["tvq"] or Decimal("0")
-
         return render(request, self.template_name, {
             "order": order,
             "orderlines": orderlines,
-            "subtotal": subtotal,
-            "tps": tps,
-            "tvq": tvq,
-            "total": subtotal + tps + tvq,
+            "paypal_client_id": settings.PAYPAL_CLIENT_ID,
+            **cart_totals(order),
         })
     
 class UpdateCartLineView(LoginRequiredMixin, View):
