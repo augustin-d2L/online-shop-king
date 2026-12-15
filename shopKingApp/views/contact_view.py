@@ -36,7 +36,6 @@ class ContactView(View):
             from_email=settings.FROM_MAIL_CONTACT,
             to=[settings.TO_MAIL_CONTACT],
             reply_to=[data["email"]],
-            cc=[data["email"]],
         )
         email.content_subtype = "html"
 
