@@ -38,16 +38,16 @@ class RegisterView(View):
             user = form.save()
             login(request, user,backend="django.contrib.auth.backends.ModelBackend")
             messages.success(request, "Compte créé avec succès !")
-
-            html_content = render_to_string("emails/register.html", {"user_name": user.username,"site_url": request.build_absolute_uri("/")})
-            email = EmailMessage(
+            try:
+                html_content = render_to_string("emails/register.html", {"user_name": user.username,"site_url": request.build_absolute_uri("/")})
+                email = EmailMessage(
                  subject=f"Bienvenue {user.username} ",
                  body=html_content,
                  from_email=settings.FROM_MAIL_CONTACT,
                  to=[user.email]
                  )
-            email.content_subtype = "html"
-            try:
+                email.content_subtype = "html"
+            
                 email.send()
                 logger.info("Courriel de bienvenue envoyé (user_id=%s)", user.pk)
             except Exception:

@@ -29,17 +29,17 @@ class ContactView(View):
             "subject": data["subject"],
             "message": data["message"],
         })
-
-        email = EmailMessage(
+        try:
+            email = EmailMessage(
             subject=f"[Contact] {data['subject']}",
             body=html_content,
             from_email=settings.FROM_MAIL_CONTACT,
             to=[settings.TO_MAIL_CONTACT],
             reply_to=[data["email"]],
-        )
-        email.content_subtype = "html"
+            )
+            email.content_subtype = "html"
 
-        try:
+        
             email.send()
             logger.info("Courriel de contact envoyé")
         except Exception:
