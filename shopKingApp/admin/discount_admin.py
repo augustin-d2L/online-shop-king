@@ -37,11 +37,11 @@ class CurrentDiscountFilter(admin.SimpleListFilter):
         ]
 
     def queryset(self, request, queryset):
-        today = timezone.localdate()
+        now = timezone.now()
         if self.value() == "oui":
-            return queryset.filter(start_date__lte=today, end_date__gte=today)
+            return queryset.filter(start_date__lte=now, end_date__gte=now)
         if self.value() == "non":
-            return queryset.exclude(start_date__lte=today, end_date__gte=today)
+            return queryset.exclude(start_date__lte=now, end_date__gte=now)
         return queryset
     
 
@@ -49,15 +49,16 @@ class CurrentDiscountFilter(admin.SimpleListFilter):
 class DiscountAdmin(SimpleHistoryAdmin):
     #=== page d'affichage ===
     list_display = ("name", "start_date", "end_date", "formatted_amount", "type_discount", "related_items", "is_current")
-    ordering = ['name',]
+    ordering = ['-start_date']
     search_fields = ["name"]
     list_filter = [CurrentDiscountFilter]
     form = DiscountAdminForm
+    filter_horizontal = ("discounted_products", "discounted_categories")
 
     @admin.display(description="En cours", boolean=True)
     def is_current(self, obj):
-        today = timezone.now()
-        return obj.start_date <= today
+        now = timezone.now()
+        return obj.start_date <= now <= obj.end_date
 
     @admin.display(description="Montant", ordering="amount")
     def formatted_amount(self, obj):
@@ -79,7 +80,7 @@ class DiscountAdmin(SimpleHistoryAdmin):
                 '<a href="{}">{}</a>',
                 (
                     (
-                        reverse("admin:shopKingApp_product_change", args=[p.pk]),
+                        reverse("admin:shopKingApp_productvariant_change", args=[p.pk]),
                         p.sku,
                     )
                     for p in products
@@ -113,23 +114,8 @@ class DiscountAdmin(SimpleHistoryAdmin):
     fieldsets = [
         ("Nom et Durée", {"fields": ["name", ("start_date", "end_date",)]}),
         ("Valeur de la Remise", {"fields": [("amount", "type_discount",)]}),
-        ("Produit(s) ou catégorie(s)", {"fields": [("discounted_products", "discounted_categories",)]})
+        ("Produit(s) ou catégorie(s)", {
+            "fields": ["discounted_products", "discounted_categories"],
+            "description": "Choisissez des variantes OU des catégories, pas les deux.",
+        }),
     ]
-
-    #=== page d'ajout ===
-    add_fieldsets = [
-        ("Nom et Durée", {"fields": ["name", ("start_date", "end_date",)]}),
-        ("Valeur de la Remise", {"fields": [("amount", "type_discount",)]}),
-        ("Produit(s) ou catégorie(s)", {"fields": [("discounted_products", "discounted_categories",)]})
-    ]
-
-    #=== choix entre ajout et modification ===
-    def get_fieldsets(self, request, obj=None):
-        if obj is None:
-            return self.add_fieldsets
-        return super().get_fieldsets(request, obj)
-
-    def get_readonly_fields(self, request, obj=None):
-        if obj is None:
-            return []
-        return super().get_readonly_fields(request, obj)

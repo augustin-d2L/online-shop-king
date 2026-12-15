@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}Boutique · Shop King{% endblock %}
+{% block title %}{{ product.name }} - Shop King{% endblock %}
 
 {% block content %}
 <div class="container"><p class="crumbs caps"><a href="{% url 'shop' %}">Boutique</a> / {{product.name}}</p></div>
@@ -10,7 +10,7 @@
         <div class="row g-4 g-lg-5">
           <div class="col-12 col-lg-7">
             <figure class="scaled" style="height: 52svh">
-              <div class="scaled-art" style="--ratio: 1468 / 1398"><img id="main-image" src="{{product.display_image.image.url}}"></div>
+              <div class="scaled-art" style="--ratio: 1468 / 1398"><img id="main-image" src="{% if product_images %}{{ product_images.0.image.url }}{% else %}{% static 'img/default-image.webp' %}{% endif %}" alt="{{ product.name }}"></div>
             </figure>
             {% if product_images %}
             <div class="gallery mt-3" data-gallery>
@@ -36,6 +36,9 @@
             {% endif %}
           </div>
           <div class="col-12 col-lg-5">
+            {% if product.categories.all %}
+            <p class="hero-eyebrow caps">{{ product.categories.all|join:" · " }}</p>
+            {% endif %}
             <h1 class="hero-name">{{product.name}}</h1>
             <p class="hero-statement">{{product.description}}</p>
 

@@ -1,7 +1,8 @@
+{% load static %}
 <article class="col-6 col-md-4 col-lg-3">
 	<a class="card-piece" href="{% url 'product' pk=product.pk %}">
 		<div class="frame">
-			<img src="{{product.display_image.image.url}}" alt="{{product.name}}" loading="lazy">
+			<img src="{% if product.display_image %}{{ product.display_image.image.url }}{% else %}{% static 'img/default-image.webp' %}{% endif %}" alt="{{product.name}}" loading="lazy">
 		</div>
 		<p class="piece-title">{{product.name}}</p>
 		<p class="piece-meta">{{product.description}}</p>

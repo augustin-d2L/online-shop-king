@@ -98,6 +98,7 @@ class ProductVariantAdmin(SimpleHistoryAdmin):
     form = ProductVariantAdminForm
     #=== page d'affichage ===
     list_display = ['sku', 'product', 'price', 'stock_quantity', 'is_in_stock']
+    list_editable = ['stock_quantity']
     ordering = ['product', 'sku']
     search_fields = ['sku', 'product__name']
     list_filter = [InStockFilter, 'product__categories']
@@ -148,6 +149,11 @@ class ProductVariantAdmin(SimpleHistoryAdmin):
 
     def save_related(self, request, form, formsets, change):
         super().save_related(request, form, formsets, change)
+
+        # Depuis la liste (list_editable), Django utilise un formulaire réduit qui ne
+        # contient que stock_quantity : il n'y a ni attributs ni images à traiter.
+        if not isinstance(form, ProductVariantAdminForm):
+            return
 
         if change:
             form.instance.attribute_values.set(form.selected_attribute_values())

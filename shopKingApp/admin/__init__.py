@@ -7,3 +7,4 @@ from .order_admin import *
 from .client_admin import *
 from .attribute_admin import *
 from .config_admin import *
+from . import axes_admin
