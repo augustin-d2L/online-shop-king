@@ -25,7 +25,7 @@ DEBUG = env('DEBUG')
 
 ALLOWED_HOSTS = ["rocklike-ranger-scuff.ngrok-free.dev","127.0.0.1"]
 
-CSRF_TRUSTED_ORIGIN= ["HTTPS://*.ngrok-free.dev"]
+CSRF_TRUSTED_ORIGINS = ["HTTPS://*.ngrok-free.dev"]
 AUTH_USER_MODEL = "shopKingApp.Client"
 
 # Application definition

@@ -68,7 +68,20 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
+    function selectDefaultVariant() {
+        if (Object.keys(getSelection()).length > 0) return; // le navigateur a déjà restauré un choix
+        const inStock = variants.filter((v) => v.stock > 0);
+        const pool = inStock.length ? inStock : variants;
+        const cheapest = [...pool].sort((a, b) => Number(a.best_price) - Number(b.best_price))[0];
+        if (!cheapest) return;
+        for (const [attribute, valueId] of Object.entries(cheapest.values)) {
+            const input = document.querySelector(`.option-input[data-attribute="${attribute}"][value="${valueId}"]`);
+            if (input) input.checked = true;
+        }
+    }
+
     inputs.forEach((input) => input.addEventListener("change", update));
+    selectDefaultVariant();
     update();
 
     quantityInput.addEventListener("change", () => {
