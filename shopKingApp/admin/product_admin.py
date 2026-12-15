@@ -39,7 +39,7 @@ class ProductAdmin(SimpleHistoryAdmin):
     list_display = ['image_thumbnail', 'name', 'stock']
     list_display_links = ['image_thumbnail', 'name']
     list_filter = ['categories']
-    search_fields = ['name']
+    search_fields = ['name', 'description']
     readonly_fields = ['image_preview']
     inlines = [ProductVariantInline, CategoryInline]
 

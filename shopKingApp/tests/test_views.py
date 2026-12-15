@@ -34,3 +34,23 @@ class IndexPageTests(TestCase):
         self.assertEqual(response.context['recent_products'][0].name, 'Tiare')
         self.assertContains(response, 'Couronnes')
         self.assertContains(response, '<s class="price-old">', count=2)  # promo + nouveautés
+
+    def test_accueil_affiche_les_categories_les_plus_fournies_depuis_la_bd(self):
+        from shopKingApp.models import Product
+
+        couronnes = Category.objects.create(name='Couronnes')
+        for number in range(6):
+            couronnes.products.add(Product.objects.create(name=f'Couronne {number}'))
+
+        response = self.client.get(reverse('index'))
+        recent = response.context['recent_products']
+        [section] = response.context['featured_categories']
+        self.assertEqual(section['category'], couronnes)
+        self.assertEqual(len(section['products']), 2)  # 6 moins les 4 nouveautés
+        self.assertFalse(set(section['products']) & set(recent))
+        for product in couronnes.products.all():
+            self.assertContains(response, f'href="{reverse("product", args=[product.pk])}"')
+        self.assertNotContains(response, 'upload.wikimedia.org')
+
+    def test_accueil_sans_produit(self):
+        self.assertEqual(self.client.get(reverse('index')).status_code, 200)

@@ -28,6 +28,8 @@ class CategoryAdmin(SimpleHistoryAdmin):
 
     @admin.display(description="Image")
     def image_preview(self, obj):
+        if not obj.image:
+            return "-"
         return format_html(
             '<img src="{}" style="max-width:200px" />', obj.image.url
         )
