@@ -10,7 +10,7 @@
 				<p class="section-heading-eyebrow">Catalogue</p>
 			</div>
 			<div>
-				<h1>Nos catégories</h1>
+				<h1>Boutique</h1>
 				<span>Découvrez l'ensemble de nos produits actuellement disponibles. Vous souhaitez un article
 					non-disponible, contactez-nous, notre équipe se chargera de cette mission </span>
 			</div>
@@ -19,27 +19,27 @@
 			<label class="visually-hidden" for="q">Rechercher un produit</label>
 			<input type="search" id="q" name="q" value="{{ current_q }}" placeholder="Rechercher un produit par nom…"
 				autocomplete="off">
-			{% if current_filter %}<input type="hidden" name="filter" value="{{ current_filter }}">{% endif %}
+			{% if current_categorie %}<input type="hidden" name="categorie" value="{{ current_categorie }}">{% endif %}
+			{% if current_promo %}<input type="hidden" name="promo" value="1">{% endif %}
 			{% if current_sort %}<input type="hidden" name="sort" value="{{ current_sort }}">{% endif %}
 			<button type="submit">Rechercher</button>
 			{% if current_q %}
-			<a href="?{% if current_filter %}filter={{ current_filter }}{% endif %}{% if current_filter and current_sort %}&{% endif %}{% if current_sort %}sort={{ current_sort }}{% endif %}">Effacer</a>
+			<a href="{{ clear_q_url }}">Effacer</a>
 			{% endif %}
 		</form>
 		<nav class="filters caps" aria-label="Filtrer">
 			<div class="filters-list">
-			<a class="{% if not current_filter %}is-active{% endif %}" href="?{% if current_sort %}sort={{ current_sort }}{% endif %}{% if current_q %}&q={{ current_q }}{% endif %}">Toutes ({{ total_products }})</a>
-		  
+			<a class="{% if not current_categorie and not current_promo %}is-active{% endif %}" href="{{ all_url }}">Toutes ({{ total_products }})</a>
+
 			{% if promo_count > 0 %}
-			<a class="{% if current_filter == 'promo' %}is-active{% endif %}"
-			   href="?filter=promo{% if current_sort %}&sort={{ current_sort }}{% endif %}{% if current_q %}&q={{ current_q }}{% endif %}">
+			<a class="{% if current_promo %}is-active{% endif %}" href="{{ promo_url }}"{% if current_promo %} aria-current="true"{% endif %}>
 			  Promotions ({{ promo_count }})
 			</a>
 			{% endif %}
-		  
+
 			{% for category in categories %}
 			  {% if category.product_count > 0 %}
-			  <a class="{% if current_filter == category.pk|stringformat:'s' %}is-active{% endif %}" href="?filter={{ category.pk }}{% if current_sort %}&sort={{ current_sort }}{% endif %}{% if current_q %}&q={{ current_q }}{% endif %}">
+			  <a class="{% if category.is_active %}is-active{% endif %}" href="{{ category.filter_url }}"{% if category.is_active %} aria-current="true"{% endif %}>
 				{{ category.name }} ({{ category.product_count }})
 			  </a>
 			  {% endif %}
@@ -48,7 +48,7 @@
 			{% endfor %}
 			</div>
 
-			<a class="filters-sort" href="?{% if current_filter %}filter={{ current_filter }}&{% endif %}sort={% if current_sort == 'price_desc' %}price_asc{% else %}price_desc{% endif %}{% if current_q %}&q={{ current_q|urlencode }}{% endif %}">
+			<a class="filters-sort" href="{{ sort_url }}">
 			  Trier : prix {% if current_sort == 'price_desc' %}↓{% else %}↑{% endif %}
 			</a>
 		  </nav>

@@ -4,7 +4,7 @@
 			<img src="{{product.display_image.image.url}}" alt="{{product.name}}" loading="lazy">
 		</div>
 		<p class="piece-title">{{product.name}}</p>
-		<p class="piece-meta">{{product.description}}</p>
+		<p class="piece-meta">{{product.description|truncatewords:15}}</p>
 		<p class="card-foot">
 			<span>
 			  {% if product.best_price %}

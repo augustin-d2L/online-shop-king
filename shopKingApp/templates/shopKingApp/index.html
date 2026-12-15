@@ -44,7 +44,7 @@
     <div class="row g-3 g-md-4 gy-5">
       {% for category in categories %}
       <article class="col-6 col-md-4 col-lg-3">
-        <a class="card-piece" href="{% url 'shop' %}?filter={{ category.pk }}">
+        <a class="card-piece" href="{% url 'shop' %}?categorie={{ category.pk }}">
           {% if category.image %}<div class="frame"><img src="{{ category.image.url }}" alt="{{ category.name }}" loading="lazy"></div>{% endif %}
           <p class="piece-title">{{ category.name }}</p>
           <p class="piece-meta">{{ category.product_count }} pièce{{ category.product_count|pluralize }}</p>
@@ -66,7 +66,7 @@
     <div class="row g-3 g-md-4 gy-5">
       {% for product in promo_products %}{% include 'shopKingApp/_product_card.html' %}{% endfor %}
     </div>
-    <a class="more" href="{% url 'shop' %}?filter=promo">Toutes les promotions →</a>
+    <a class="more" href="{% url 'shop' %}?promo=1">Toutes les promotions →</a>
   </div>
 </section>
 {% endif %}
