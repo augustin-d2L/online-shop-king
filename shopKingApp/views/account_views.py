@@ -54,9 +54,6 @@ class RegisterView(View):
                 logger.exception("Échec de l'envoi du courriel de bienvenue (user_id=%s)", user.pk)
                 messages.error(request, "L'envoi a échoué, réessayez plus tard.")
 
-            if user is not None:
-                login(request, user)
-                messages.add_message(request, messages.SUCCESS, "Compte créé avec succès !")
             return redirect('index')
 
         return render(request, self.template_name, {"form": form})
