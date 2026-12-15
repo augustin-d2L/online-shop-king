@@ -45,3 +45,27 @@ class ProductListAdminTests(TestCase):
         })
         self.assertContains(response, 'Ce champ est obligatoire')
         self.assertFalse(Product.objects.filter(name='Sceptre').exists())
+
+    def test_recherche_dans_la_description(self):
+        Product.objects.create(name='Couronne', description='Sertie de rubis')
+        Product.objects.create(name='Sceptre', description='En or')
+        response = self.client.get(reverse('admin:shopKingApp_product_changelist'), {'q': 'rubis'})
+        self.assertEqual([p.name for p in response.context['cl'].result_list], ['Couronne'])
+
+
+class CategoryAdminTests(TestCase):
+    def setUp(self):
+        self.client.force_login(User.objects.create_superuser('admin', 'admin@test.com', 'pwd'))
+        self.category = Category.objects.create(name='Couronnes')
+        self.list_url = reverse('admin:shopKingApp_category_changelist')
+
+    def test_liste_avec_categorie_sans_image(self):
+        self.assertEqual(self.client.get(self.list_url).status_code, 200)
+
+    def test_suppression_refusee_si_produits_lies(self):
+        self.category.products.add(Product.objects.create(name='Couronne'))
+        delete_url = reverse('admin:shopKingApp_category_delete', args=[self.category.pk])
+        bulk = {'action': 'delete_selected', '_selected_action': [self.category.pk], 'post': 'yes'}
+        self.assertContains(self.client.post(delete_url, {'post': 'yes'}), 'Couronne')
+        self.assertEqual(self.client.post(self.list_url, bulk).status_code, 200)
+        self.assertTrue(Category.objects.exists())

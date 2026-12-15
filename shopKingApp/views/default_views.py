@@ -12,10 +12,20 @@ class IndexView(View):
     template_name = "shopKingApp/index.html"
 
     def get(self, request):
+        categories = Category.objects.annotate(product_count=Count("products")).filter(product_count__gt=0)
+        recent_products = list(Product.objects.order_by("-created_at")[:4])
+        # Les deux catégories les plus fournies, sans répéter les nouveautés déjà affichées
+        featured_categories = []
+        for category in categories.order_by("-product_count", "name")[:2]:
+            products = category.products.exclude(pk__in=[p.pk for p in recent_products])[:4]
+            if products:
+                featured_categories.append({"category": category, "products": products})
+
         return render(request, self.template_name, {
-            "product_count": Product.objects.count(),
-            "categories": Category.objects.annotate(product_count=Count("products")).filter(product_count__gt=0),
-            "recent_products": Product.objects.order_by("-created_at")[:4],
+            "categories": categories,
+            "latest_product": recent_products[0] if recent_products else None,
+            "recent_products": recent_products,
+            "featured_categories": featured_categories,
             "promo_products": Product.objects.filter(pk__in=promo_products())[:4],
         })
 
