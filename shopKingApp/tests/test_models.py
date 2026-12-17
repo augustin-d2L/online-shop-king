@@ -19,7 +19,8 @@ from shopKingApp.models import (
 
 def make_client(**kwargs):
     data = {
-        'name': 'Alice Tremblay',
+        'first_name': 'Alice',
+        'last_name': 'Tremblay',
         'email': 'alice@example.com',
         'country': 'Canada',
         'city': 'Saguenay',
@@ -154,7 +155,7 @@ class ClientTests(TestCase):
 
     def test_email_invalide(self):
         client = Client(
-            name='X', email='pas-un-email', country='CA', city='S',
+            username='x', first_name='X', email='pas-un-email', country='CA', city='S',
             street='R', street_number='1', postal_code='G7H',
         )
         with self.assertRaises(ValidationError) as ctx:

@@ -8,6 +8,8 @@ from django.db.models import ProtectedError
 from django.test import TestCase
 from django.utils import timezone
 
+from shopKingApp.forms import RegisterForm
+
 from shopKingApp.models import (
     Attribute,
     AttributeValue,
@@ -29,7 +31,8 @@ from shopKingApp.models import (
 
 def make_client(**kwargs):
     data = {
-        'name': 'Alice Tremblay',
+        'first_name': 'Alice',
+        'last_name': 'Tremblay',
         'email': 'alice@example.com',
         'country': 'Canada',
         'city': 'Saguenay',
@@ -38,6 +41,8 @@ def make_client(**kwargs):
         'postal_code': 'G7H 1A1',
     }
     data.update(kwargs)
+    # username est obligatoire et unique : dérivé du courriel par défaut
+    data.setdefault('username', data['email'])
     return Client.objects.create(**data)
 
 
@@ -241,8 +246,11 @@ class CategoryTests(TestCase):
     def test_str(self):
         self.assertEqual(str(Category.objects.create(name='Chaussures')), 'Chaussures')
 
-    def test_image_optionnelle(self):
-        Category(name='Sans image').full_clean()
+    def test_image_obligatoire(self):
+        # Depuis la migration 0003, une catégorie doit avoir une image
+        with self.assertRaises(ValidationError) as ctx:
+            Category(name='Sans image').full_clean()
+        self.assertIn('image', ctx.exception.message_dict)
 
 
 # ---------------------------------------------------------------------------
@@ -482,9 +490,22 @@ class ClientTests(ConstraintAssertions, TestCase):
     def test_str(self):
         self.assertEqual(str(make_client()), 'Alice Tremblay')
 
-    def test_email_unique(self):
+    def test_username_unique(self):
+        make_client(username='alice', email='a@example.com')
+        self.assertDbRejects(lambda: make_client(username='alice', email='b@example.com'))
+
+    def test_email_en_double_refuse_a_l_inscription(self):
+        # L'unicité du courriel est vérifiée par le formulaire, pas par la base
         make_client(email='meme@example.com')
-        self.assertDbRejects(lambda: make_client(email='meme@example.com'))
+        form = RegisterForm(data={
+            'username': 'bob', 'email': 'MEME@example.com',
+            'first_name': 'Bob', 'last_name': 'Gagnon',
+            'country': 'Canada', 'city': 'Saguenay', 'street': 'Rue Racine',
+            'street_number': '1', 'postal_code': 'G7H 1A1',
+            'password1': 'Xk9#mPq2vL!', 'password2': 'Xk9#mPq2vL!',
+        })
+        self.assertFalse(form.is_valid())
+        self.assertIn('email', form.errors)
 
 
 class ConfigTests(ConstraintAssertions, TestCase):
