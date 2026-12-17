@@ -97,7 +97,6 @@ def send_order_confirmation(request, order, lines, capture_id):
                 body=render_to_string("emails/order.html", context),
                 from_email=settings.FROM_MAIL_CONTACT,
                 to=[client.email],
-                reply_to=[settings.TO_MAIL_CONTACT],
             )
             email.content_subtype = "html"
             email.send()
