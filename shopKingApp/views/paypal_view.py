@@ -5,8 +5,11 @@ import requests
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.core.mail import EmailMessage
 from django.db import transaction
 from django.http import JsonResponse
+from django.template.loader import render_to_string
+from django.urls import reverse
 from django.utils import timezone
 from django.views import View
 
@@ -57,6 +60,52 @@ def lock_cart(user):
         if line.quantity > variant.stock_quantity:
             raise PaymentError(f"Il ne reste que {variant.stock_quantity} exemplaire(s) de « {variant.product.name} ».")
     return order, lines
+
+def send_order_confirmation(request, order, lines, capture_id):
+    client = order.client
+    if not client.email:
+        logger.warning("Pas de mail de confirmation : client sans adresse (order_id=%s)", order.pk)
+        return
+
+    totals = cart_totals(order)
+    items = [{
+        "name": line.product_variant.product.name,
+        "sku": line.product_variant.sku,
+        "attributes": [v.value for v in line.product_variant.get_attribute_values()],
+        "quantity": line.quantity,
+        "full_price": line.price,
+        "price": line.price_with_discount,
+    } for line in lines]
+    street = " ".join(filter(None, [client.street_number, client.street]))
+    city = " ".join(filter(None, [client.city, client.postal_code]))
+    context = {
+        "order": order,
+        "client_name": client.get_full_name() or client.username,
+        "capture_id": capture_id,
+        "items": items,
+        "savings": sum(i["full_price"] - i["price"] for i in items),
+        **totals,
+        "address_lines": [part for part in (street, city, client.country) if part],
+        "site_url": request.build_absolute_uri(reverse("index")),
+        "contact_url": request.build_absolute_uri(reverse("contact")),
+    }
+
+    def send():
+        try:
+            email = EmailMessage(
+                subject=f"Votre commande Shop King n° {order.pk} est confirmée",
+                body=render_to_string("emails/order.html", context),
+                from_email=settings.FROM_MAIL_CONTACT,
+                to=[client.email],
+                reply_to=[settings.TO_MAIL_CONTACT],
+            )
+            email.content_subtype = "html"
+            email.send()
+            logger.info("Mail de confirmation de commande envoyé (order_id=%s)", order.pk)
+        except Exception:
+            logger.exception("Échec de l'envoi du mail de confirmation (order_id=%s)", order.pk)
+
+    transaction.on_commit(send)
 
 
 class PayPalView(LoginRequiredMixin, View):
@@ -123,5 +172,6 @@ class PayPalCaptureView(PayPalView):
         order.save()
 
         logger.info("Commande payée (order_id=%s, capture_id=%s)", order.pk, capture["id"])
+        send_order_confirmation(request, order, lines, capture["id"])
         messages.success(request, f"Paiement reçu, merci ! Votre commande porte le numéro {order.pk}.")
         return {}
